@@ -134,15 +134,15 @@
   .result-scent { 
     font-size: 14px; 
     color: #b57d3b; 
-    font-weight: 600;
+    font-weight: 500;
     background: #fff0db;
     border: 1px dashed #e8b95a;
-    padding: 10px 20px;
-    border-radius: 10px;
-    line-height: 1.5;
+    padding: 12px 20px;
+    border-radius: 12px;
+    line-height: 1.6;
     text-align: center;
     width: 100%;
-    max-width: 300px;
+    max-width: 320px;
   }
   
   .result-partners { font-size: 13px; color: #a8905f; margin-top: 10px; padding-top: 15px; border-top: 1px dashed #f0dfbe; }
@@ -276,18 +276,18 @@ const questions = [
   }
 ];
 
-// ============ 结果数据（去除了 traits，保留人设和香型） ============
+// ============ 结果数据（含引导语 + 香型） ============
 const results = {
-  "偷肥": { desc: "先找零食再慢慢观察世界", partners: "肥妹、小猪", img: "images/toufei.jpg", scent: "偷吃一口黄油曲奇<br><span style='font-size:12px; font-weight:400;'>焦糖黄油 · 烤坚果</span>" },
-  "肥妹": { desc: "喜欢你会让你知道", partners: "偷肥、七喜", img: "images/feimei.jpg", scent: "刚洗完澡的宝宝香<br><span style='font-size:12px; font-weight:400;'>婴儿皂香 · 奶香白麝香</span>" },
-  "奈奈": { desc: "看到好玩的就想冲", partners: "离谱、bb鸡", img: "images/nainai.jpg", scent: "爆汁大柚子与野草<br><span style='font-size:12px; font-weight:400;'>葡萄柚 · 绿叶 · 干净皂感</span>" },
-  "七喜": { desc: "稳一点也欢脱一点", partners: "肥妹、小猪", img: "images/qixi.jpg", scent: "温吞的白桃乌龙茶<br><span style='font-size:12px; font-weight:400;'>白桃 · 乌龙茶 · 雪松</span>" },
-  "米兜": { desc: "可以给建议但我自己判断", partners: "路虎、离谱", img: "images/midou.jpg", scent: "机车夹克与黑胡椒<br><span style='font-size:12px; font-weight:400;'>粉红胡椒 · 皮革 · 广藿香</span>" },
-  "小猪": { desc: "安静成熟但边界很硬", partners: "偷肥、七喜", img: "images/xiaozhu.jpg", scent: "雨后高冷猫薄荷<br><span style='font-size:12px; font-weight:400;'>青苔 · 潮湿绿意 · 白麝香</span>" },
-  "路虎": { desc: "会招呼人也会搞点小状况", partners: "米兜、离谱", img: "images/luhu.jpg", scent: "打翻的微醺气泡水<br><span style='font-size:12px; font-weight:400;'>青柠 · 朗姆酒 · 薄荷</span>" },
-  "离谱": { desc: "场子我组风格要有我的审美", partners: "奈奈、bb鸡", img: "images/lipu.jpg", scent: "怪味冬瓜茶<br><span style='font-size:12px; font-weight:400;'>冬瓜茶 · 焦糖 · 奇特发酵树脂</span>" },
-  "bb鸡": { desc: "独立和亲人不冲突", partners: "阿东、奈奈", img: "images/bbji.jpg", scent: "烤火麻薯<br><span style='font-size:12px; font-weight:400;'>糯米 · 椰奶 · 暖调檀木</span>" },
-  "阿东": { desc: "我自己能过也愿意跟你玩", partners: "bb鸡、小猪", img: "images/adong.jpg", scent: "流浪雨夜与旧书页<br><span style='font-size:12px; font-weight:400;'>雨水 · 旧纸张 · 旷野泥土</span>" }
+  "偷肥": { desc: "先找零食再慢慢观察世界", partners: "肥妹、小猪", img: "images/toufei.jpg", scent: "兜里总藏着零食，有点像你的香气…<br><b>偷吃一口黄油曲奇</b><br><span style='font-size:12px; font-weight:400;'>焦糖黄油 · 烤坚果</span>" },
+  "肥妹": { desc: "喜欢你会让你知道", partners: "偷肥、七喜", img: "images/feimei.jpg", scent: "让人想抱抱，凑近一点是…<br><b>刚洗完澡的宝宝香</b><br><span style='font-size:12px; font-weight:400;'>婴儿皂香 · 奶香白麝香</span>" },
+  "奈奈": { desc: "看到好玩的就想冲", partners: "离谱、bb鸡", img: "images/nainai.jpg", scent: "跑起来带风，属于你的明快香气是…<br><b>爆汁大柚子与野草</b><br><span style='font-size:12px; font-weight:400;'>葡萄柚 · 绿叶 · 干净皂感</span>" },
+  "七喜": { desc: "稳一点也欢脱一点", partners: "肥妹、小猪", img: "images/qixi.jpg", scent: "让人安心，你身上淡淡的…<br><b>温吞的白桃乌龙茶</b><br><span style='font-size:12px; font-weight:400;'>白桃 · 乌龙茶 · 雪松</span>" },
+  "米兜": { desc: "可以给建议但我自己判断", partners: "路虎、离谱", img: "images/midou.jpg", scent: "拽拽的不好惹，但专属你的个性香气是…<br><b>机车夹克与黑胡椒</b><br><span style='font-size:12px; font-weight:400;'>粉红胡椒 · 皮革 · 广藿香</span>" },
+  "小猪": { desc: "安静成熟但边界很硬", partners: "偷肥、七喜", img: "images/xiaozhu.jpg", scent: "别靠太近哦，留有余地的香气是…<br><b>雨后高冷猫薄荷</b><br><span style='font-size:12px; font-weight:400;'>青苔 · 潮湿绿意 · 白麝香</span>" },
+  "路虎": { desc: "会招呼人也会搞点小状况", partners: "米兜、离谱", img: "images/luhu.jpg", scent: "自带显眼包 BGM，像打翻了的…<br><b>微醺气泡水</b><br><span style='font-size:12px; font-weight:400;'>青柠 · 朗姆酒 · 薄荷</span>" },
+  "离谱": { desc: "场子我组风格要有我的审美", partners: "奈奈、bb鸡", img: "images/lipu.jpg", scent: "主打香臭香臭，极其挑人的…<br><b>怪味冬瓜茶</b><br><span style='font-size:12px; font-weight:400;'>冬瓜茶 · 焦糖 · 奇特发酵树脂</span>" },
+  "bb鸡": { desc: "独立和亲人不冲突", partners: "阿东、奈奈", img: "images/bbji.jpg", scent: "飞过来带起的风里，有软糯又独立的…<br><b>烤火麻薯</b><br><span style='font-size:12px; font-weight:400;'>糯米 · 椰奶 · 暖调檀木</span>" },
+  "阿东": { desc: "我自己能过也愿意跟你玩", partners: "bb鸡、小猪", img: "images/adong.jpg", scent: "偶尔靠近，风里夹杂着微苦的…<br><b>流浪雨夜与旧书页</b><br><span style='font-size:12px; font-weight:400;'>雨水 · 旧纸张 · 旷野泥土</span>" }
 };
 
 // ============ 状态 ============
@@ -440,7 +440,7 @@ function showResult() {
 
   // 填入香型
   const scentEl = document.getElementById("resultScent");
-  if (scentEl) scentEl.innerHTML = "🌿 " + data.scent;
+  if (scentEl) scentEl.innerHTML = data.scent;
 
   const partnersEl = document.getElementById("resultPartners");
   if (partnersEl) partnersEl.textContent = "同频伙伴：" + data.partners;
