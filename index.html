@@ -56,10 +56,11 @@
   }
   .question {
     font-size: 19px; font-weight: 600; line-height: 1.5;
-    margin-bottom: 24px; color: #4a3b22;
+    margin-bottom: 24px; color: #4a3b22; text-align: center; /* 题目也顺手居中 */
   }
   .option {
-    display: block; width: 100%; text-align: left;
+    display: block; width: 100%; 
+    text-align: center; /* 【修改点1】选项文字居中 */
     background: #fffaf0; border: 1px solid #f0dfbe; border-radius: 14px;
     padding: 16px 18px; font-size: 15px; line-height: 1.5; color: #5a4a2f;
     margin-bottom: 12px; cursor: pointer;
@@ -119,8 +120,8 @@
   <div class="screen" id="screen-result">
     <div class="result-card">
       <div class="photo" id="photoContainer">
-        <!-- 图片由 JS 动态插入，避免标签被识别为文字 -->
-        <span class="photo-fallback">照片待补</span>
+        <!-- 【修改点2】初始占位文字 -->
+        <span class="photo-fallback">请稍后一会喵！</span>
       </div>
       <div class="hidden-badge" id="hiddenBadge">隐藏款 · 遇到算有缘</div>
       <div class="result-name" id="resultName"></div>
@@ -215,7 +216,6 @@ const questions = [
 ];
 
 // ============ 结果数据 ============
-// 注意检查这里的 img 路径，如果你没有新建 images 文件夹，把 "images/" 删掉
 const results = {
   "偷肥": { desc: "先找零食再慢慢观察世界", traits: "低电量 · 零食脑", partners: "肥妹、小猪", img: "images/toufei.jpg" },
   "肥妹": { desc: "喜欢你会让你知道", traits: "高敏 · 怂但直球", partners: "偷肥、七喜", img: "images/feimei.jpg" },
@@ -383,22 +383,18 @@ function showResult() {
   const partnersEl = document.getElementById("resultPartners");
   if (partnersEl) partnersEl.textContent = "同频伙伴：" + data.partners;
 
-  // 动态生成图片标签，规避 HTML 被直接打印成文本的问题
   const photoContainer = document.getElementById("photoContainer");
   if (photoContainer) {
-    // 清空容器
-    photoContainer.innerHTML = '<span class="photo-fallback">照片待补</span>';
+    // 【修改点3】加载文字提示
+    photoContainer.innerHTML = '<span class="photo-fallback">请稍后一会喵！</span>';
     
-    // 用 JS 创建 img 元素
     const img = document.createElement("img");
     img.src = data.img;
     img.alt = char;
-    // 如果图片加载成功，显示图片
     img.onload = function() {
       photoContainer.innerHTML = "";
       photoContainer.appendChild(img);
     };
-    // 如果加载失败，保持“照片待补”
     img.onerror = function() {
       console.log("图片加载失败，路径：", data.img);
     };
