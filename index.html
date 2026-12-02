@@ -84,19 +84,19 @@
     margin-bottom: 28px; color: #4a3b22; text-align: center;
   }
   
-  /* 【核心优化】选项左对齐 + 优化行高和换行 */
+  /* 【排版修复】去掉引起乱换行的属性，微调边距 */
   .option {
     display: block; width: 100%; 
-    text-align: left; /* 左对齐看起来更规整 */
+    text-align: left; 
     background: #fffaf0; border: 1px solid #f0dfbe; border-radius: 14px;
-    padding: 16px 20px; 
+    padding: 16px 18px; /* 左右边距从20px改成18px，给文字多留点空间 */
     font-size: 16px; 
     font-weight: 600; 
     line-height: 1.6; 
     color: #5a4a2f;
     margin-bottom: 12px; cursor: pointer;
     transition: border-color .2s, background .2s;
-    text-wrap: balance; /* 智能平衡换行，防止只剩一个字在下一行 */
+    /* 删除了 text-wrap: balance; 让浏览器自然流畅换行 */
   }
   .option:hover { border-color: #e8b95a; background: #fff5e0; }
   .option:active { background: #ffeed2; }
@@ -200,7 +200,7 @@
 </div>
 
 <script>
-// ============ 题目数据（精简文案版） ============
+// ============ 题目数据（文案微调，更紧凑） ============
 const questions = [
   {
     q: "周末突然空出半天，你的第一反应是：",
@@ -239,7 +239,7 @@ const questions = [
     options: [
       { text: "趁其不备直接“炫”嘴里，主打先下手为强", scores: { "米兜": 3, "路虎": 2, "偷肥": 1 } },
       { text: "假装不在意，其实一直偷瞄，等谁来喂我", scores: { "肥妹": 3, "小猪": 1 } },
-      { text: "大方拆开召唤大家一起分享，独乐乐不如众乐乐", scores: { "七喜": 2, "奈奈": 2 } }
+      { text: "大方拆开请大家一起吃，独乐乐不如众乐乐", scores: { "七喜": 2, "奈奈": 2 } }
     ]
   },
   {
@@ -247,7 +247,7 @@ const questions = [
     options: [
       { text: "自信认领并展示才艺：“哎呀，被你发现了！”", scores: { "bb鸡": 3, "奈奈": 2 } },
       { text: "表面云淡风轻“一般般啦”，其实尾巴早翘上天", scores: { "肥妹": 2, "米兜": 2 } },
-      { text: "礼貌微笑点头，心里OS：突然夸我？有什么企图？", scores: { "小猪": 3, "阿东": 1 } }
+      { text: "礼貌微笑点头，心里OS：突然夸我？有企图？", scores: { "小猪": 3, "阿东": 1 } }
     ]
   },
   {
@@ -255,7 +255,7 @@ const questions = [
     options: [
       { text: "开心迎客的交际花，三句话就和新朋友贴贴", scores: { "bb鸡": 3, "奈奈": 2 } },
       { text: "暗中观察雷达启动，先扫描气场，熟了再靠近", scores: { "偷肥": 2, "肥妹": 2 } },
-      { text: "维持高冷结界，待在舒适区，等有趣的灵魂敲门", scores: { "小猪": 2, "米兜": 1, "阿东": 2 } }
+      { text: "维持高冷结界，待在舒适区，等有趣的人敲门", scores: { "小猪": 2, "米兜": 1, "阿东": 2 } }
     ]
   },
   {
