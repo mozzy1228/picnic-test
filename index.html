@@ -14,7 +14,7 @@
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    padding: 20px 16px; /* 控制整体页面的上下留白 */
+    padding: 20px 16px;
   }
   
   .app { 
@@ -22,10 +22,9 @@
     max-width: 480px; 
     display: flex; 
     flex-direction: column; 
-    min-height: calc(100vh - 40px); /* 减去上下padding，撑满屏幕 */
+    min-height: calc(100vh - 40px); 
   }
   
-  /* 页面切换基础逻辑 */
   .screen { display: none; flex-direction: column; flex: 1; }
   .screen.active { display: flex; }
 
@@ -55,7 +54,6 @@
   .btn:active { transform: scale(.98); }
 
   /* ================= 答题页 ================= */
-  /* 顶部进度条区域 */
   .quiz-header {
     width: 100%;
     padding-top: 10px;
@@ -73,13 +71,12 @@
     font-size: 13px; color: #a8905f; text-align: right; font-weight: 500;
   }
 
-  /* 中间题目和选项区域（垂直居中） */
   .quiz-body {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center; /* 让题目和选项垂直居中 */
-    padding-bottom: 60px; /* 抵消顶部进度条的高度，视觉上更正中间 */
+    justify-content: center; 
+    padding-bottom: 60px; 
   }
   
   .question {
@@ -92,8 +89,8 @@
     text-align: center;
     background: #fffaf0; border: 1px solid #f0dfbe; border-radius: 14px;
     padding: 18px 20px; 
-    font-size: 17px; /* 文案放大 */
-    font-weight: 600; /* 文案加粗 */
+    font-size: 17px; 
+    font-weight: 600; 
     line-height: 1.5; color: #5a4a2f;
     margin-bottom: 14px; cursor: pointer;
     transition: border-color .2s, background .2s;
@@ -104,7 +101,7 @@
   /* ================= 结果页 ================= */
   #screen-result { justify-content: flex-start; padding-top: 10px; }
   .result-card {
-    background: #fffaf0; border-radius: 20px; padding: 20px;
+    background: #fffaf0; border-radius: 20px; padding: 24px 20px;
     text-align: center; box-shadow: 0 4px 20px rgba(200,160,80,.12);
     margin-top: 20px;
   }
@@ -123,10 +120,32 @@
     border: 1px solid #e8b95a; border-radius: 999px;
     padding: 2px 10px; margin-bottom: 12px;
   }
-  .result-name { font-size: 24px; font-weight: 700; margin-bottom: 8px; color: #4a3b22; }
-  .result-desc { font-size: 15px; color: #7a6540; margin-bottom: 12px; }
-  .result-traits { font-size: 15px; color: #6a5636; margin-bottom: 8px; letter-spacing: .5px; }
-  .result-partners { font-size: 14px; color: #a8905f; margin-bottom: 8px; }
+  
+  .result-name { font-size: 26px; font-weight: 700; margin-bottom: 8px; color: #4a3b22; }
+  .result-desc { font-size: 15px; color: #7a6540; margin-bottom: 20px; font-weight: 500; }
+  
+  /* 香气标签区 */
+  .info-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .result-scent { 
+    font-size: 14px; 
+    color: #b57d3b; 
+    font-weight: 600;
+    background: #fff0db;
+    border: 1px dashed #e8b95a;
+    padding: 10px 20px;
+    border-radius: 10px;
+    line-height: 1.5;
+    text-align: center;
+    width: 100%;
+    max-width: 300px;
+  }
+  
+  .result-partners { font-size: 13px; color: #a8905f; margin-top: 10px; padding-top: 15px; border-top: 1px dashed #f0dfbe; }
   .actions { text-align: center; margin-top: 24px; margin-bottom: 20px; }
 </style>
 </head>
@@ -137,19 +156,17 @@
   <div class="screen active" id="screen-intro">
     <div class="intro">
       <h1>测测你是野餐的<br>哪只小可爱</h1>
-      <p>10 道日常小题<br>看看你像设计野餐里的谁</p >
+      <p>10 道日常小题<br>看看你像设计野餐里的谁</p>
       <button class="btn" onclick="startTest()">开始测试</button>
     </div>
   </div>
 
   <!-- 答题页 -->
   <div class="screen" id="screen-quiz">
-    <!-- 顶部进度条 -->
     <div class="quiz-header">
       <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
       <div class="progress-text" id="progressText"></div>
     </div>
-    <!-- 居中的题目和选项 -->
     <div class="quiz-body">
       <div class="question" id="questionText"></div>
       <div id="options"></div>
@@ -165,7 +182,12 @@
       <div class="hidden-badge" id="hiddenBadge">隐藏款 · 遇到算有缘</div>
       <div class="result-name" id="resultName"></div>
       <div class="result-desc" id="resultDesc"></div>
-      <div class="result-traits" id="resultTraits"></div>
+      
+      <!-- 香型组合 -->
+      <div class="info-group">
+        <div class="result-scent" id="resultScent"></div>
+      </div>
+      
       <div class="result-partners" id="resultPartners"></div>
     </div>
     <div class="actions">
@@ -254,18 +276,18 @@ const questions = [
   }
 ];
 
-// ============ 结果数据 ============
+// ============ 结果数据（去除了 traits，保留人设和香型） ============
 const results = {
-  "偷肥": { desc: "先找零食再慢慢观察世界", traits: "低电量 · 零食脑", partners: "肥妹、小猪", img: "images/toufei.jpg" },
-  "肥妹": { desc: "喜欢你会让你知道", traits: "高敏 · 怂但直球", partners: "偷肥、七喜", img: "images/feimei.jpg" },
-  "奈奈": { desc: "看到好玩的就想冲", traits: "高能量 · 漂亮悍匪", partners: "离谱、bb鸡", img: "images/nainai.jpg" },
-  "七喜": { desc: "稳一点也欢脱一点", traits: "情绪稳定 · 稳中带皮", partners: "肥妹、小猪", img: "images/qixi.jpg" },
-  "米兜": { desc: "可以给建议但我自己判断", traits: "反骨 · 小犟种", partners: "路虎、离谱", img: "images/midou.jpg" },
-  "小猪": { desc: "安静成熟但边界很硬", traits: "边界感成精 · 猫系淡人", partners: "偷肥、七喜", img: "images/xiaozhu.jpg" },
-  "路虎": { desc: "会招呼人也会搞点小状况", traits: "显眼包 · 整活选手", partners: "米兜、离谱", img: "images/luhu.jpg" },
-  "离谱": { desc: "场子我组风格要有我的审美", traits: "精致折腾 · 审美主理人", partners: "奈奈、bb鸡", img: "images/lipu.jpg" },
-  "bb鸡": { desc: "独立和亲人不冲突", traits: "自洽独美 · 抽离感", partners: "阿东、奈奈", img: "images/bbji.jpg" },
-  "阿东": { desc: "我自己能过也愿意跟你玩", traits: "野生淡人 · 自由散漫", partners: "bb鸡、小猪", img: "images/adong.jpg" }
+  "偷肥": { desc: "先找零食再慢慢观察世界", partners: "肥妹、小猪", img: "images/toufei.jpg", scent: "偷吃一口黄油曲奇<br><span style='font-size:12px; font-weight:400;'>焦糖黄油 · 烤坚果</span>" },
+  "肥妹": { desc: "喜欢你会让你知道", partners: "偷肥、七喜", img: "images/feimei.jpg", scent: "刚洗完澡的宝宝香<br><span style='font-size:12px; font-weight:400;'>婴儿皂香 · 奶香白麝香</span>" },
+  "奈奈": { desc: "看到好玩的就想冲", partners: "离谱、bb鸡", img: "images/nainai.jpg", scent: "爆汁大柚子与野草<br><span style='font-size:12px; font-weight:400;'>葡萄柚 · 绿叶 · 干净皂感</span>" },
+  "七喜": { desc: "稳一点也欢脱一点", partners: "肥妹、小猪", img: "images/qixi.jpg", scent: "温吞的白桃乌龙茶<br><span style='font-size:12px; font-weight:400;'>白桃 · 乌龙茶 · 雪松</span>" },
+  "米兜": { desc: "可以给建议但我自己判断", partners: "路虎、离谱", img: "images/midou.jpg", scent: "机车夹克与黑胡椒<br><span style='font-size:12px; font-weight:400;'>粉红胡椒 · 皮革 · 广藿香</span>" },
+  "小猪": { desc: "安静成熟但边界很硬", partners: "偷肥、七喜", img: "images/xiaozhu.jpg", scent: "雨后高冷猫薄荷<br><span style='font-size:12px; font-weight:400;'>青苔 · 潮湿绿意 · 白麝香</span>" },
+  "路虎": { desc: "会招呼人也会搞点小状况", partners: "米兜、离谱", img: "images/luhu.jpg", scent: "打翻的微醺气泡水<br><span style='font-size:12px; font-weight:400;'>青柠 · 朗姆酒 · 薄荷</span>" },
+  "离谱": { desc: "场子我组风格要有我的审美", partners: "奈奈、bb鸡", img: "images/lipu.jpg", scent: "怪味冬瓜茶<br><span style='font-size:12px; font-weight:400;'>冬瓜茶 · 焦糖 · 奇特发酵树脂</span>" },
+  "bb鸡": { desc: "独立和亲人不冲突", partners: "阿东、奈奈", img: "images/bbji.jpg", scent: "烤火麻薯<br><span style='font-size:12px; font-weight:400;'>糯米 · 椰奶 · 暖调檀木</span>" },
+  "阿东": { desc: "我自己能过也愿意跟你玩", partners: "bb鸡、小猪", img: "images/adong.jpg", scent: "流浪雨夜与旧书页<br><span style='font-size:12px; font-weight:400;'>雨水 · 旧纸张 · 旷野泥土</span>" }
 };
 
 // ============ 状态 ============
@@ -416,8 +438,9 @@ function showResult() {
   const descEl = document.getElementById("resultDesc");
   if (descEl) descEl.textContent = data.desc;
 
-  const traitsEl = document.getElementById("resultTraits");
-  if (traitsEl) traitsEl.textContent = data.traits;
+  // 填入香型
+  const scentEl = document.getElementById("resultScent");
+  if (scentEl) scentEl.innerHTML = "🌿 " + data.scent;
 
   const partnersEl = document.getElementById("resultPartners");
   if (partnersEl) partnersEl.textContent = "同频伙伴：" + data.partners;
