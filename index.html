@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 防止缓存的代码 -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <title>测测你是野餐的哪只小可爱</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -84,19 +88,18 @@
     margin-bottom: 28px; color: #4a3b22; text-align: center;
   }
   
-  /* 【排版修复】去掉引起乱换行的属性，微调边距 */
+  /* 选项排版：左对齐、防掉字 */
   .option {
     display: block; width: 100%; 
     text-align: left; 
     background: #fffaf0; border: 1px solid #f0dfbe; border-radius: 14px;
-    padding: 16px 18px; /* 左右边距从20px改成18px，给文字多留点空间 */
+    padding: 16px 18px; 
     font-size: 16px; 
     font-weight: 600; 
     line-height: 1.6; 
     color: #5a4a2f;
     margin-bottom: 12px; cursor: pointer;
     transition: border-color .2s, background .2s;
-    /* 删除了 text-wrap: balance; 让浏览器自然流畅换行 */
   }
   .option:hover { border-color: #e8b95a; background: #fff5e0; }
   .option:active { background: #ffeed2; }
@@ -132,7 +135,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 10px; /* 底部留白减少，因为去掉了同频伙伴 */
   }
   .result-scent { 
     font-size: 14px; 
@@ -148,7 +151,6 @@
     max-width: 320px;
   }
   
-  .result-partners { font-size: 13px; color: #a8905f; margin-top: 10px; padding-top: 15px; border-top: 1px dashed #f0dfbe; }
   .actions { text-align: center; margin-top: 24px; margin-bottom: 20px; }
 </style>
 </head>
@@ -189,8 +191,6 @@
       <div class="info-group">
         <div class="result-scent" id="resultScent"></div>
       </div>
-      
-      <div class="result-partners" id="resultPartners"></div>
     </div>
     <div class="actions">
       <button class="btn" onclick="startTest()">再测一次</button>
@@ -200,101 +200,101 @@
 </div>
 
 <script>
-// ============ 题目数据（文案微调，更紧凑） ============
+// ============ 题目数据（最终完美版） ============
 const questions = [
   {
     q: "周末突然空出半天，你的第一反应是：",
     options: [
-      { text: "安心宅家充电，窝在被窝看电影配零食", scores: { "偷肥": 3, "阿东": 1 } },
-      { text: "一秒出门！永远好奇，哪有热闹往哪钻", scores: { "奈奈": 3, "路虎": 1 } },
-      { text: "精准摇人，只和同频的一两人找个角落待着", scores: { "七喜": 2, "bb鸡": 2 } }
+      { text: "果断宅家充电，窝在沙发上刷剧，顺便找点零食吃", scores: { "偷肥": 3, "阿东": 1 } },
+      { text: "一秒出门！去哪都行，只要不在家待着就开心", scores: { "奈奈": 3, "路虎": 1 } },
+      { text: "约一两个同频熟人，找个安静的咖啡店或者角落待着", scores: { "七喜": 2, "bb鸡": 2 } }
     ]
   },
   {
     q: "朋友突然说“设计野餐今天有活动，来吗？”：",
     options: [
-      { text: "先盘问阵容主题，不是心动局就果断拒绝", scores: { "偷肥": 2, "小猪": 2 } },
-      { text: "盲盒式赴约，懒得问细节，出门就开心", scores: { "路虎": 3, "奈奈": 2 } },
-      { text: "内心怕扫兴疯狂拉扯，最后发个表情包婉拒", scores: { "阿东": 2, "肥妹": 2 } }
+      { text: "先问清楚有谁去、是什么主题，心里盘算一下再决定去不去", scores: { "偷肥": 2, "小猪": 2 } },
+      { text: "觉得挺有意思就一口答应，去了再说，反正在家也是闲着", scores: { "奈奈": 2, "路虎": 2, "离谱": 2 } },
+      { text: "虽然想去，但一想到社交就有点累，纠结半天还是找借口推了", scores: { "阿东": 2, "肥妹": 2 } }
     ]
   },
   {
     q: "设计野餐要办一场小型聚会，你更想：",
     options: [
-      { text: "全场审美担当，从布景到吃喝必须按我来", scores: { "离谱": 3, "奈奈": 1 } },
-      { text: "纯血气氛组，负责可爱和干饭，主打陪伴", scores: { "偷肥": 2, "肥妹": 2, "七喜": 1 } },
-      { text: "靠谱但不爱操心，派个明确任务，干完就撤", scores: { "小猪": 3, "米兜": 1, "阿东": 1 } }
+      { text: "主动挑大梁，负责摇人、定场地、把控全场的节奏", scores: { "离谱": 3, "bb鸡": 2 } },
+      { text: "愿意配合打下手，不过重心还是放在和大家一起吃吃喝喝上", scores: { "偷肥": 2, "肥妹": 2, "七喜": 1 } },
+      { text: "不想被安排固定任务，比起按部就班，更想按自己的节奏随性玩", scores: { "米兜": 2, "小猪": 2, "路虎": 1, "阿东": 1 } }
     ]
   },
   {
     q: "朋友聚会上，有人一直拿你开玩笑，你已经有点不舒服：",
     options: [
-      { text: "绝不内耗，当场用魔法打败魔法，气势不能输", scores: { "米兜": 3, "路虎": 2 } },
-      { text: "瞬间开启猫系冷脸结界，让对方自动闭嘴", scores: { "小猪": 3 } },
-      { text: "表面笑而不语，心里默默扣一百分拉进小黑屋", scores: { "阿东": 2, "肥妹": 2 } }
+      { text: "当场直接怼回去，一点面子都不给留，气势不能输", scores: { "米兜": 3, "路虎": 2, "奈奈": 1 } },
+      { text: "不搭腔，直接冷脸看着他，让他自己觉得尴尬闭嘴", scores: { "小猪": 3, "阿东": 1 } },
+      { text: "虽然心里不太高兴，但为了不扫兴还是笑笑敷衍过去", scores: { "肥妹": 3, "七喜": 1 } }
     ]
   },
   {
     q: "桌上只剩最后一包你最喜欢的零食：",
     options: [
-      { text: "趁其不备直接“炫”嘴里，主打先下手为强", scores: { "米兜": 3, "路虎": 2, "偷肥": 1 } },
-      { text: "假装不在意，其实一直偷瞄，等谁来喂我", scores: { "肥妹": 3, "小猪": 1 } },
-      { text: "大方拆开请大家一起吃，独乐乐不如众乐乐", scores: { "七喜": 2, "奈奈": 2 } }
+      { text: "自己先拆开吃掉，完全不想分给别人，主打先吃为敬", scores: { "米兜": 3, "偷肥": 2 } },
+      { text: "嘴上问谁要吃，其实自己默默盯着咽口水，等人递过来", scores: { "肥妹": 3, "路虎": 1 } },
+      { text: "大方拆开招呼大家一起吃，分享才更香", scores: { "七喜": 2, "奈奈": 2 } }
     ]
   },
   {
     q: "被人夸“你今天状态真好”：",
     options: [
-      { text: "自信认领并展示才艺：“哎呀，被你发现了！”", scores: { "bb鸡": 3, "奈奈": 2 } },
-      { text: "表面云淡风轻“一般般啦”，其实尾巴早翘上天", scores: { "肥妹": 2, "米兜": 2 } },
-      { text: "礼貌微笑点头，心里OS：突然夸我？有企图？", scores: { "小猪": 3, "阿东": 1 } }
+      { text: "顺着话茬开玩笑，甚至直接给大家展示个小才艺", scores: { "bb鸡": 3, "奈奈": 2 } },
+      { text: "表面很谦虚说“还行吧”，心里其实已经乐开花", scores: { "肥妹": 2, "路虎": 2 } },
+      { text: "礼貌说句谢谢，心里暗自琢磨对方是不是有事求你", scores: { "小猪": 3, "阿东": 1 } }
     ]
   },
   {
     q: "店里来了新朋友/新客人：",
     options: [
-      { text: "开心迎客的交际花，三句话就和新朋友贴贴", scores: { "bb鸡": 3, "奈奈": 2 } },
-      { text: "暗中观察雷达启动，先扫描气场，熟了再靠近", scores: { "偷肥": 2, "肥妹": 2 } },
-      { text: "维持高冷结界，待在舒适区，等有趣的人敲门", scores: { "小猪": 2, "米兜": 1, "阿东": 2 } }
+      { text: "主动上前打招呼，聊得来就多聊几句，一点不怯场", scores: { "bb鸡": 3, "奈奈": 2, "离谱": 1 } },
+      { text: "先远远看着，暗中观察对方的性格，等熟了再靠近", scores: { "偷肥": 2, "小猪": 2, "阿东": 1 } },
+      { text: "自己玩自己的，不主动找事，但也不怕被搭话", scores: { "米兜": 2, "路虎": 2 } }
     ]
   },
   {
     q: "想做的事被劝住，比如活动临时改流程：",
     options: [
-      { text: "暗中炸毛：“说好的怎么随便改？我要按自己节奏来！”", scores: { "米兜": 3, "路虎": 2 } },
-      { text: "情绪稳定的端水大师，主打“都行、可以、听你的”", scores: { "七喜": 3, "bb鸡": 1 } },
-      { text: "心里碎碎念有点委屈，但想了想还是默默配合", scores: { "肥妹": 2, "小猪": 2 } }
+      { text: "会有点生气，强烈要求按原来的计划走，我有自己的节奏", scores: { "米兜": 3, "小猪": 2 } },
+      { text: "无所谓，怎么改都行，听大家安排就行", scores: { "七喜": 3, "偷肥": 1 } },
+      { text: "有点不情愿，但为了顾全大局还是默默配合", scores: { "肥妹": 2, "bb鸡": 2 } }
     ]
   },
   {
     q: "朋友群里突然热闹起来，你更像：",
     options: [
-      { text: "潜水员本员，静静看大家闹，偶尔冒个泡", scores: { "阿东": 3, "偷肥": 2 } },
-      { text: "只给熟人捧场的社交懒人，只对熟人局心动", scores: { "肥妹": 3, "七喜": 1 } },
-      { text: "人间清醒筛选器，看局看人，有趣才值得出门", scores: { "小猪": 2, "米兜": 2, "离谱": 1 } }
+      { text: "很少说话，偶尔点开看看大家在聊什么，默默潜水", scores: { "阿东": 3, "偷肥": 2 } },
+      { text: "只跟认识的人聊天，如果是陌生人太多的局就只看着", scores: { "肥妹": 2, "小猪": 2 } },
+      { text: "积极参与，群里的热场子和话题不能没有我", scores: { "奈奈": 2, "路虎": 2, "bb鸡": 1 } }
     ]
   },
   {
     q: "你的风格和审美更接近：",
     options: [
-      { text: "审美主理人，必须有独特艺术感，拒绝撞款", scores: { "离谱": 3, "米兜": 1 } },
-      { text: "松弛感至上，舒服顺眼最重要，主打自然无压力", scores: { "七喜": 2, "偷肥": 2, "bb鸡": 1 } }
+      { text: "必须要有自己的独特风格，不喜欢烂大街的东西", scores: { "离谱": 3, "米兜": 1 } },
+      { text: "舒服顺眼就行，简简单单，不需要太折腾", scores: { "七喜": 2, "偷肥": 2, "阿东": 1 } }
     ]
   }
 ];
 
-// ============ 结果数据 ============
+// ============ 结果数据（去除了 partners） ============
 const results = {
-  "偷肥": { desc: "先找零食再慢慢观察世界", partners: "肥妹、小猪", img: "images/toufei.jpg", scent: "兜里总藏着零食，有点像你的香气…<br><b>偷吃一口黄油曲奇</b><br><span style='font-size:12px; font-weight:400;'>焦糖黄油 · 烤坚果</span>" },
-  "肥妹": { desc: "喜欢你会让你知道", partners: "偷肥、七喜", img: "images/feimei.jpg", scent: "让人想抱抱，凑近一点是…<br><b>刚洗完澡的宝宝香</b><br><span style='font-size:12px; font-weight:400;'>婴儿皂香 · 奶香白麝香</span>" },
-  "奈奈": { desc: "看到好玩的就想冲", partners: "离谱、bb鸡", img: "images/nainai.jpg", scent: "跑起来带风，属于你的明快香气是…<br><b>爆汁大柚子与野草</b><br><span style='font-size:12px; font-weight:400;'>葡萄柚 · 绿叶 · 干净皂感</span>" },
-  "七喜": { desc: "稳一点也欢脱一点", partners: "肥妹、小猪", img: "images/qixi.jpg", scent: "让人安心，你身上淡淡的…<br><b>温吞的白桃乌龙茶</b><br><span style='font-size:12px; font-weight:400;'>白桃 · 乌龙茶 · 雪松</span>" },
-  "米兜": { desc: "可以给建议但我自己判断", partners: "路虎、离谱", img: "images/midou.jpg", scent: "拽拽的不好惹，但专属你的个性香气是…<br><b>机车夹克与黑胡椒</b><br><span style='font-size:12px; font-weight:400;'>粉红胡椒 · 皮革 · 广藿香</span>" },
-  "小猪": { desc: "安静成熟但边界很硬", partners: "偷肥、七喜", img: "images/xiaozhu.jpg", scent: "别靠太近哦，留有余地的香气是…<br><b>雨后高冷猫薄荷</b><br><span style='font-size:12px; font-weight:400;'>青苔 · 潮湿绿意 · 白麝香</span>" },
-  "路虎": { desc: "会招呼人也会搞点小状况", partners: "米兜、离谱", img: "images/luhu.jpg", scent: "自带显眼包 BGM，像打翻了的…<br><b>微醺气泡水</b><br><span style='font-size:12px; font-weight:400;'>青柠 · 朗姆酒 · 薄荷</span>" },
-  "离谱": { desc: "场子我组风格要有我的审美", partners: "奈奈、bb鸡", img: "images/lipu.jpg", scent: "主打香臭香臭，极其挑人的…<br><b>怪味冬瓜茶</b><br><span style='font-size:12px; font-weight:400;'>冬瓜茶 · 焦糖 · 奇特发酵树脂</span>" },
-  "bb鸡": { desc: "独立和亲人不冲突", partners: "阿东、奈奈", img: "images/bbji.jpg", scent: "飞过来带起的风里，有软糯又独立的…<br><b>烤火麻薯</b><br><span style='font-size:12px; font-weight:400;'>糯米 · 椰奶 · 暖调檀木</span>" },
-  "阿东": { desc: "我自己能过也愿意跟你玩", partners: "bb鸡、小猪", img: "images/adong.jpg", scent: "偶尔靠近，风里夹杂着微苦的…<br><b>流浪雨夜与旧书页</b><br><span style='font-size:12px; font-weight:400;'>雨水 · 旧纸张 · 旷野泥土</span>" }
+  "偷肥": { desc: "先找零食再慢慢观察世界", img: "images/toufei.jpg", scent: "兜里总藏着零食，有点像你的香气…<br><b>偷吃一口黄油曲奇</b><br><span style='font-size:12px; font-weight:400;'>焦糖黄油 · 烤坚果</span>" },
+  "肥妹": { desc: "喜欢你会让你知道", img: "images/feimei.jpg", scent: "让人想抱抱，凑近一点是…<br><b>刚洗完澡的宝宝香</b><br><span style='font-size:12px; font-weight:400;'>婴儿皂香 · 奶香白麝香</span>" },
+  "奈奈": { desc: "看到好玩的就想冲", img: "images/nainai.jpg", scent: "跑起来带风，属于你的明快香气是…<br><b>爆汁大柚子与野草</b><br><span style='font-size:12px; font-weight:400;'>葡萄柚 · 绿叶 · 干净皂感</span>" },
+  "七喜": { desc: "稳一点也欢脱一点", img: "images/qixi.jpg", scent: "让人安心，你身上淡淡的…<br><b>温吞的白桃乌龙茶</b><br><span style='font-size:12px; font-weight:400;'>白桃 · 乌龙茶 · 雪松</span>" },
+  "米兜": { desc: "可以给建议但我自己判断", img: "images/midou.jpg", scent: "拽拽的不好惹，但专属你的个性香气是…<br><b>机车夹克与黑胡椒</b><br><span style='font-size:12px; font-weight:400;'>粉红胡椒 · 皮革 · 广藿香</span>" },
+  "小猪": { desc: "安静成熟但边界很硬", img: "images/xiaozhu.jpg", scent: "别靠太近哦，留有余地的香气是…<br><b>雨后高冷猫薄荷</b><br><span style='font-size:12px; font-weight:400;'>青苔 · 潮湿绿意 · 白麝香</span>" },
+  "路虎": { desc: "会招呼人也会搞点小状况", img: "images/luhu.jpg", scent: "自带显眼包 BGM，像打翻了的…<br><b>微醺气泡水</b><br><span style='font-size:12px; font-weight:400;'>青柠 · 朗姆酒 · 薄荷</span>" },
+  "离谱": { desc: "场子我组风格要有我的审美", img: "images/lipu.jpg", scent: "主打香臭香臭，极其挑人的…<br><b>怪味冬瓜茶</b><br><span style='font-size:12px; font-weight:400;'>冬瓜茶 · 焦糖 · 奇特发酵树脂</span>" },
+  "bb鸡": { desc: "独立和亲人不冲突", img: "images/bbji.jpg", scent: "飞过来带起的风里，有软糯又独立的…<br><b>烤火麻薯</b><br><span style='font-size:12px; font-weight:400;'>糯米 · 椰奶 · 暖调檀木</span>" },
+  "阿东": { desc: "我自己能过也愿意跟你玩", img: "images/adong.jpg", scent: "偶尔靠近，风里夹杂着微苦的…<br><b>流浪雨夜与旧书页</b><br><span style='font-size:12px; font-weight:400;'>雨水 · 旧纸张 · 旷野泥土</span>" }
 };
 
 // ============ 状态 ============
@@ -411,6 +411,7 @@ function getResult(answers, scores) {
     picked = p || candidates[0];
   }
 
+  // 隐藏款阿东：第9题A(潜水) 且 第2题C(婉拒)
   const isHidden = answers[8] === 0 && answers[1] === 2;
   if (isHidden && ["肥妹", "偷肥", "七喜"].indexOf(picked) === -1) {
     return "阿东";
@@ -442,9 +443,6 @@ function showResult() {
 
   const scentEl = document.getElementById("resultScent");
   if (scentEl) scentEl.innerHTML = data.scent;
-
-  const partnersEl = document.getElementById("resultPartners");
-  if (partnersEl) partnersEl.textContent = "同频伙伴：" + data.partners;
 
   const photoContainer = document.getElementById("photoContainer");
   if (photoContainer) {
