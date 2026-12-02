@@ -9,156 +9,80 @@
 <title>测测你是野餐的哪只小可爱</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-    background: #fff1d7;
-    color: #5a4a2f;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    padding: 20px 16px;
+    background: #fff1d7; color: #5a4a2f; min-height: 100vh;
+    display: flex; justify-content: center; padding: 20px 16px;
   }
-  
-  .app { 
-    width: 100%; max-width: 480px; 
-    display: flex; flex-direction: column; 
-    min-height: calc(100vh - 40px); 
-  }
-  
+  .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; min-height: calc(100vh - 40px); }
   .screen { display: none; flex-direction: column; flex: 1; }
   .screen.active { display: flex; }
 
-  /* ================= 首页 ================= */
+  /* 首页 */
   #screen-intro { justify-content: center; align-items: center; }
   .intro { text-align: center; padding: 0 20px; }
-  .intro h1 {
-    font-size: 26px; margin-bottom: 16px;
-    letter-spacing: 1px; color: #4a3b22; line-height: 1.4;
-  }
+  .intro h1 { font-size: 26px; margin-bottom: 16px; letter-spacing: 1px; color: #4a3b22; line-height: 1.4; }
   .intro p { color: #8a7550; font-size: 15px; line-height: 1.7; margin-bottom: 40px; }
-
   .btn {
-    display: inline-block; background: #ffe2a3; color: #5a4a2f;
-    border: none; border-radius: 999px; padding: 14px 44px;
-    font-size: 16px; font-weight: 600; cursor: pointer;
-    box-shadow: 0 2px 10px rgba(200,160,80,.25);
-    transition: opacity .2s, transform .1s;
+    display: inline-block; background: #ffe2a3; color: #5a4a2f; border: none; border-radius: 999px; padding: 14px 44px;
+    font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 10px rgba(200,160,80,.25); transition: opacity .2s, transform .1s;
   }
-  .btn:hover { opacity: .88; }
-  .btn:active { transform: scale(.98); }
+  .btn:hover { opacity: .88; } .btn:active { transform: scale(.98); }
 
-  /* ================= 答题页 ================= */
+  /* 答题页 */
   .quiz-header { width: 100%; padding-top: 10px; margin-bottom: 20px; }
   .progress-bar { height: 4px; background: #f3e3c4; border-radius: 2px; margin-bottom: 8px; overflow: hidden; }
   .progress-inner { height: 100%; width: 0; background: #e8b95a; transition: width .3s ease; }
   .progress-text { font-size: 13px; color: #a8905f; text-align: right; font-weight: 500; }
-
   .quiz-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
-  
   .question { font-size: 20px; font-weight: 600; line-height: 1.5; margin-bottom: 28px; color: #4a3b22; text-align: center; }
   
   .option {
-    display: block; width: 100%; text-align: left; 
-    background: #fffaf0; border: 1px solid #f0dfbe; border-radius: 14px;
+    display: block; width: 100%; text-align: left; background: #fffaf0; border: 1px solid #f0dfbe; border-radius: 14px;
     padding: 16px 18px; font-size: 16px; font-weight: 600; line-height: 1.6; color: #5a4a2f;
     margin-bottom: 12px; cursor: pointer; transition: all .2s;
   }
   .option:hover { border-color: #e8b95a; background: #fff5e0; }
   .option:active { background: #ffeed2; }
-  
-  .option.selected { 
-    border-color: #e8b95a; 
-    background: #ffe2a3; 
-    box-shadow: 0 2px 8px rgba(232,185,90,.3);
-  }
+  .option.selected { border-color: #e8b95a; background: #ffe2a3; box-shadow: 0 2px 8px rgba(232,185,90,.3); }
 
-  /* 返回上一题按钮 */
-  .nav-prev {
-    text-align: right;
-    margin-top: 10px;
-    padding-right: 5px;
-    height: 24px; 
-  }
-  .btn-prev {
-    background: none; border: none;
-    color: #a8905f; font-size: 14px; font-weight: 500;
-    cursor: pointer; display: none;
-    transition: color .2s;
-  }
+  .nav-prev { text-align: right; margin-top: 10px; padding-right: 5px; height: 24px; }
+  .btn-prev { background: none; border: none; color: #a8905f; font-size: 14px; font-weight: 500; cursor: pointer; display: none; transition: color .2s; }
   .btn-prev:hover { color: #5a4a2f; }
 
   /* ================= 结果页 ================= */
   #screen-result { justify-content: flex-start; padding-top: 10px; }
-  .result-card {
-    background: #fffaf0; border-radius: 20px; padding: 24px 20px;
-    text-align: center; box-shadow: 0 4px 20px rgba(200,160,80,.12);
-    margin-top: 20px;
-  }
+  .result-card { background: #fffaf0; border-radius: 20px; padding: 24px 20px; text-align: center; box-shadow: 0 4px 20px rgba(200,160,80,.12); margin-top: 20px; }
   
+  /* 【优化点】增加了白色边框和柔和的外阴影 */
   .photo {
-    width: 75%; max-width: 220px; 
-    aspect-ratio: 1 / 1; overflow: hidden;
-    border-radius: 50%; background: #f3e3c4; margin: 0 auto 20px; 
-    position: relative; display: flex; align-items: center; justify-content: center;
-    box-shadow: inset 0 0 10px rgba(0,0,0,0.05); 
-  }
-  .photo-fallback { position: absolute; color: #b8a274; font-size: 15px; font-weight: 500; }
-  .photo img {
-    position: relative; z-index: 1;
-    width: 100%; height: 100%; object-fit: cover; display: block;
+    width: 75%; max-width: 220px; aspect-ratio: 1 / 1; overflow: hidden; 
+    border-radius: 50%; 
+    background: #f3e3c4; 
+    margin: 0 auto 20px; 
+    position: relative; display: flex; align-items: center; justify-content: center; 
+    border: 4px solid #fff; /* 白色描边，增加相框感 */
+    box-shadow: 0 8px 24px rgba(200, 160, 80, 0.3); /* 暖色调外阴影，增加悬浮层次感 */
   }
   
-  .hidden-badge {
-    display: none; font-size: 12px; color: #a8802f;
-    border: 1px solid #e8b95a; border-radius: 999px;
-    padding: 2px 10px; margin-bottom: 12px;
-  }
+  .photo-fallback { position: absolute; color: #b8a274; font-size: 15px; font-weight: 500; }
+  .photo img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
+  
+  .hidden-badge { display: none; font-size: 12px; color: #a8802f; border: 1px solid #e8b95a; border-radius: 999px; padding: 2px 10px; margin-bottom: 12px; }
   
   .result-name { font-size: 26px; font-weight: 700; margin-bottom: 8px; color: #4a3b22; }
   .result-desc { font-size: 15px; color: #7a6540; margin-bottom: 20px; font-weight: 500; }
   
   .info-group { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }
   .result-scent { 
-    font-size: 14px; color: #b57d3b; font-weight: 500;
-    background: #fff0db; border: 1px dashed #e8b95a;
-    padding: 12px 20px; border-radius: 12px; line-height: 1.6;
-    text-align: center; width: 100%; max-width: 320px;
+    font-size: 14px; color: #b57d3b; font-weight: 500; background: #fff0db; border: 1px dashed #e8b95a;
+    padding: 12px 20px; border-radius: 12px; line-height: 1.6; text-align: center; width: 100%; max-width: 320px;
   }
+  .scent-notes { color: #c98a3a; font-size: 12px; font-weight: 400; }
 
-  /* 香调成分区 */
-  .hybrid-info {
-    margin-top: 15px;
-    padding-top: 15px;
-    border-top: 1px dashed #f0dfbe;
-    font-size: 13px; 
-    color: #a8905f;
-    line-height: 1.8;
-    text-align: center; 
-    padding-left: 10px;
-    padding-right: 10px;
-  }
+  .hybrid-info { margin-top: 15px; padding-top: 15px; border-top: 1px dashed #f0dfbe; font-size: 13px; color: #a8905f; line-height: 1.8; text-align: center; padding-left: 10px; padding-right: 10px; }
   .hybrid-title { text-align: center; margin-bottom: 12px; font-weight: 600; font-size: 14px; color: #b57d3b; }
-  
-  /* 香调具体说明的渐变色系 */
-  .scent-notes {
-    color: #c98a3a; /* 暖焦糖色，区分于主香调名 */
-    font-size: 12px;
-    font-weight: 400;
-  }
-
-  /* 性格标签微缩胶囊 */
-  .trait-badge {
-    font-size: 11px;
-    color: #b57d3b;
-    background: #fff0db;
-    padding: 2px 6px;
-    border-radius: 4px;
-    margin-left: 4px;
-    display: inline-block;
-    font-weight: 500;
-  }
-
+  .trait-badge { font-size: 11px; color: #b57d3b; background: #fff0db; padding: 2px 6px; border-radius: 4px; margin-left: 4px; display: inline-block; font-weight: 500; }
   .actions { text-align: center; margin-top: 24px; margin-bottom: 20px; }
 </style>
 </head>
@@ -180,10 +104,7 @@
     <div class="quiz-body">
       <div class="question" id="questionText"></div>
       <div id="options"></div>
-      
-      <div class="nav-prev">
-        <button class="btn-prev" id="btnPrev" onclick="prevQuestion()">← 返回上一题</button>
-      </div>
+      <div class="nav-prev"><button class="btn-prev" id="btnPrev" onclick="prevQuestion()">← 返回上一题</button></div>
     </div>
   </div>
 
@@ -195,21 +116,14 @@
       <div class="hidden-badge" id="hiddenBadge">隐藏款 · 遇到算有缘</div>
       <div class="result-name" id="resultName"></div>
       <div class="result-desc" id="resultDesc"></div>
-      
-      <div class="info-group">
-        <div class="result-scent" id="resultScent"></div>
-      </div>
-
+      <div class="info-group"><div class="result-scent" id="resultScent"></div></div>
       <div class="hybrid-info" id="hybridContainer"></div>
     </div>
-    <div class="actions">
-      <button class="btn" onclick="startTest()">再测一次</button>
-    </div>
+    <div class="actions"><button class="btn" onclick="startTest()">再测一次</button></div>
   </div>
 </div>
 
 <script>
-// ============ 题目数据 ============
 const questions = [
   {
     q: "周末突然空出半天，你的第一反应是：",
@@ -292,7 +206,6 @@ const questions = [
   }
 ];
 
-// ============ 结果数据（性格标签统一为3字·3字结构，小字颜色分类） ============
 const results = {
   "偷肥": { desc: "先找零食再慢慢观察世界", traits: "低电量 · 零食脑", img: "images/toufei.jpg", scent: "兜里总藏着零食，有点像你的香气…<br><b>偷吃一口黄油曲奇</b><br><span class='scent-notes'>焦糖黄油 · 烤坚果</span>" },
   "肥妹": { desc: "喜欢你会让你知道", traits: "高敏型 · 直球怪", img: "images/feimei.jpg", scent: "让人想抱抱，凑近一点是…<br><b>刚洗完澡的宝宝香</b><br><span class='scent-notes'>婴儿皂香 · 奶香白麝香</span>" },
@@ -306,50 +219,34 @@ const results = {
   "阿东": { desc: "我自己能过也愿意跟你玩", traits: "野生型 · 自由魂", img: "images/adong.jpg", scent: "偶尔靠近，风里夹杂着微苦的…<br><b>流浪雨夜与旧书页</b><br><span class='scent-notes'>雨水 · 旧纸张 · 旷野泥土</span>" }
 };
 
-// ============ 状态 ============
-let current = 0;
-let answers = [];
-let scores = {};
+let current = 0, answers = [], scores = {};
 
 function showScreen(name) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  const target = document.getElementById("screen-" + name);
-  if (target) target.classList.add("active");
+  document.getElementById("screen-" + name).classList.add("active");
   window.scrollTo(0, 0);
 }
 
 function startTest() {
-  current = 0;
-  answers = [];
-  scores = {};
+  current = 0; answers = []; scores = {};
   Object.keys(results).forEach(k => scores[k] = 0);
-  showScreen("quiz");
-  renderQuestion();
+  showScreen("quiz"); renderQuestion();
 }
 
 function renderQuestion() {
   const q = questions[current];
   if (!q) return;
-
   document.getElementById("progressInner").style.width = (current / questions.length * 100) + "%";
   document.getElementById("progressText").textContent = "第 " + (current + 1) + " / " + questions.length + " 题";
   document.getElementById("questionText").textContent = q.q;
-
-  const btnPrev = document.getElementById("btnPrev");
-  if (current === 0) {
-    btnPrev.style.display = "none";
-  } else {
-    btnPrev.style.display = "inline-block";
-  }
-
-  const opts = document.getElementById("options");
-  opts.innerHTML = "";
+  
+  document.getElementById("btnPrev").style.display = current === 0 ? "none" : "inline-block";
+  
+  const opts = document.getElementById("options"); opts.innerHTML = "";
   q.options.forEach((opt, idx) => {
     const btn = document.createElement("button");
     btn.className = "option";
-    if (answers[current] === idx) {
-      btn.classList.add("selected");
-    }
+    if (answers[current] === idx) btn.classList.add("selected");
     btn.textContent = opt.text;
     btn.onclick = () => chooseOption(idx);
     opts.appendChild(btn);
@@ -361,9 +258,7 @@ function recalculateScores() {
   for (let i = 0; i < answers.length; i++) {
     if (answers[i] !== undefined) {
       const opt = questions[i].options[answers[i]];
-      for (const key in opt.scores) {
-        scores[key] += opt.scores[key];
-      }
+      for (const key in opt.scores) scores[key] += opt.scores[key];
     }
   }
 }
@@ -371,21 +266,13 @@ function recalculateScores() {
 function chooseOption(idx) {
   if (current >= questions.length) return;
   answers[current] = idx;
-  recalculateScores();
-  current++;
-
-  if (current < questions.length) {
-    renderQuestion();
-  } else {
-    showResult(); 
-  }
+  recalculateScores(); current++;
+  if (current < questions.length) renderQuestion();
+  else showResult(); 
 }
 
 function prevQuestion() {
-  if (current > 0) {
-    current--;
-    renderQuestion(); 
-  }
+  if (current > 0) { current--; renderQuestion(); }
 }
 
 function pickFrom(candidates, priority) {
@@ -396,8 +283,7 @@ function pickFrom(candidates, priority) {
 }
 
 function getResult(answers, scores) {
-  const allScores = Object.entries(scores).map(([name, score]) => ({ name, score }));
-  const chars = allScores.filter(item => item.name !== "阿东");
+  const chars = Object.entries(scores).filter(item => item.name !== "阿东").map(item => ({ name: item[0], score: item[1] }));
   chars.sort((a, b) => b.score - a.score);
 
   let maxScore = chars[0].score;
@@ -407,19 +293,11 @@ function getResult(answers, scores) {
   if (candidates.length === 1) {
     picked = candidates[0];
   } else {
-    const q4 = answers[3];
-    const q8 = answers[7];
+    const q4 = answers[3], q8 = answers[7];
     let p = null;
-
-    if (q4 === 0 || q8 === 0) {
-      p = pickFrom(candidates, ["米兜", "路虎", "奈奈"]);
-    } else if (q4 === 1 || q8 === 2) {
-      p = pickFrom(candidates, ["小猪", "阿东", "肥妹"]);
-    }
-
-    if (!p) {
-      p = pickFrom(candidates, ["离谱", "bb鸡", "七喜", "偷肥", "米兜", "小猪"]);
-    }
+    if (q4 === 0 || q8 === 0) p = pickFrom(candidates, ["米兜", "路虎", "奈奈"]);
+    else if (q4 === 1 || q8 === 2) p = pickFrom(candidates, ["小猪", "阿东", "肥妹"]);
+    if (!p) p = pickFrom(candidates, ["离谱", "bb鸡", "七喜", "偷肥", "米兜", "小猪"]);
     picked = p || candidates[0];
   }
 
@@ -428,44 +306,25 @@ function getResult(answers, scores) {
     picked = "阿东";
   }
 
-  let totalTopScore = 0;
   let topNames = [];
-  let topScores = [];
-  
-  if (picked === "阿东") {
-    topNames.push("阿东");
-    topScores.push(scores["阿东"] || 5);
-  }
-
+  if (picked === "阿东") topNames.push("阿东");
   for (let i = 0; i < chars.length; i++) {
     if (chars[i].name !== picked && chars[i].score > 0) {
       topNames.push(chars[i].name);
-      topScores.push(chars[i].score);
-      if (topNames.length >= 3) break;
+      if (topNames.length >= 2) break; 
     }
   }
-  
   if (picked !== "阿东") {
      topNames.unshift(picked);
-     topScores.unshift(maxScore);
   }
-  
-  let sum = topScores.reduce((a, b) => a + b, 0);
-  let pMain = 0, pSec = 0, pTer = 0;
 
-  if (sum > 0) {
-    if (topNames.length === 1) {
-      pMain = 100;
-    } else if (topNames.length === 2) {
-      pMain = Math.round((topScores[0] / sum) * 100);
-      pSec = 100 - pMain;
-    } else {
-      pMain = Math.round((topScores[0] / sum) * 100);
-      pSec = Math.round((topScores[1] / sum) * 100);
-      pTer = 100 - pMain - pSec;
-    }
-  } else {
+  let pMain = 50, pSec = 0, pTer = 0;
+  if (topNames.length === 1) {
     pMain = 100;
+  } else if (topNames.length === 2) {
+    pMain = 70; pSec = 30;
+  } else {
+    pMain = 50; pSec = 30; pTer = 20;
   }
 
   return {
@@ -479,27 +338,16 @@ function getResult(answers, scores) {
 }
 
 function showResult() {
-  let resData;
-  try {
-    resData = getResult(answers, scores);
-  } catch (e) {
-    console.error("计算出错", e);
-    resData = { main: "偷肥", pMain: 100, sec: null, secP: 0, ter: null, terP: 0 }; 
-  }
-  
+  let resData = getResult(answers, scores);
   const data = results[resData.main] || results["偷肥"];
 
   showScreen("result");
-
-  const badge = document.getElementById("hiddenBadge");
-  if (badge) badge.style.display = (resData.main === "阿东") ? "inline-block" : "none";
-
+  document.getElementById("hiddenBadge").style.display = (resData.main === "阿东") ? "inline-block" : "none";
   document.getElementById("resultName").textContent = resData.main;
   document.getElementById("resultDesc").textContent = data.desc;
   document.getElementById("resultScent").innerHTML = data.scent;
 
   const hybridContainer = document.getElementById("hybridContainer");
-  
   let hybridText = `<div class="hybrid-title">🧪 你的专属性格香调</div>`;
   
   if (resData.pMain === 100) {
@@ -507,43 +355,29 @@ function showResult() {
   } else {
     const traitMain = results[resData.main].traits;
     hybridText += `<div style="margin-bottom:6px;"><b>前调 (第一印象)</b>：${resData.pMain}% 的 ${resData.main} <span class="trait-badge">${traitMain}</span></div>`;
-    
-    if (resData.sec && resData.pSec > 0) {
+    if (resData.sec) {
       const traitSec = results[resData.sec].traits;
       hybridText += `<div style="margin-bottom:6px;"><b>中调 (核心灵魂)</b>：${resData.pSec}% 的 ${resData.sec} <span class="trait-badge">${traitSec}</span></div>`;
     }
-    if (resData.ter && resData.pTer > 0) {
+    if (resData.ter) {
       const traitTer = results[resData.ter].traits;
       hybridText += `<div><b>后调 (隐秘余香)</b>：${resData.pTer}% 的 ${resData.ter} <span class="trait-badge">${traitTer}</span></div>`;
     }
   }
-
   hybridContainer.innerHTML = hybridText;
 
   const photoContainer = document.getElementById("photoContainer");
-  if (photoContainer) {
-    photoContainer.innerHTML = '<span class="photo-fallback">请稍后一会喵！</span>';
-    
-    // 修复图片加载：确保路径正确且 DOM 成功插入
-    const img = new Image();
-    img.src = data.img;
-    img.alt = resData.main;
-    img.style.width = '100%';
-    img.style.height = '100%';
-    img.style.objectFit = 'cover';
-    img.style.display = 'block';
-    img.style.position = 'relative';
-    img.style.zIndex = '1';
-
-    img.onload = function() {
-      photoContainer.innerHTML = "";
-      photoContainer.appendChild(img);
-    };
-    img.onerror = function() {
-      console.log("图片加载失败，请检查路径：", data.img);
-      photoContainer.innerHTML = `<span class="photo-fallback" style="color:#d9534f;">图片飞走了，路径可能不对</span>`;
-    };
-  }
+  photoContainer.innerHTML = '<span class="photo-fallback">请稍后一会喵！</span>';
+  const img = new Image();
+  img.src = data.img;
+  img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1;';
+  img.onload = function() {
+    photoContainer.innerHTML = "";
+    photoContainer.appendChild(img);
+  };
+  img.onerror = function() {
+    photoContainer.innerHTML = `<span class="photo-fallback" style="color:#d9534f;">图片飞走了</span>`;
+  };
 }
 </script>
 </body>
