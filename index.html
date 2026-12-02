@@ -13,11 +13,20 @@
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    padding: 24px 16px 48px;
+    /* 去掉原本上下强制留白的 padding，改为由子容器控制 */
+    padding: 24px 16px; 
   }
-  .app { width: 100%; max-width: 480px; }
-  .screen { display: none; }
+  .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; }
+  .screen { display: none; flex: 1; }
   .screen.active { display: block; }
+
+  /* 【重点修改区：让答题页垂直居中】 */
+  #screen-quiz.active {
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* 垂直居中 */
+    min-height: calc(100vh - 48px); /* 占满屏幕高度（减去 body 的上下 padding） */
+  }
 
   /* 首页 */
   .intro { text-align: center; padding-top: 80px; }
@@ -52,18 +61,18 @@
     transition: width .3s ease;
   }
   .progress-text {
-    font-size: 13px; color: #a8905f; text-align: right; margin-bottom: 32px;
+    font-size: 13px; color: #a8905f; text-align: right; margin-bottom: 24px;
   }
   .question {
-    font-size: 19px; font-weight: 600; line-height: 1.5;
-    margin-bottom: 24px; color: #4a3b22; text-align: center; /* 题目也顺手居中 */
+    font-size: 20px; font-weight: 600; line-height: 1.5;
+    margin-bottom: 32px; color: #4a3b22; text-align: center;
   }
   .option {
     display: block; width: 100%; 
-    text-align: center; /* 【修改点1】选项文字居中 */
+    text-align: center;
     background: #fffaf0; border: 1px solid #f0dfbe; border-radius: 14px;
-    padding: 16px 18px; font-size: 15px; line-height: 1.5; color: #5a4a2f;
-    margin-bottom: 12px; cursor: pointer;
+    padding: 18px 20px; font-size: 15px; line-height: 1.5; color: #5a4a2f;
+    margin-bottom: 14px; cursor: pointer;
     transition: border-color .2s, background .2s;
   }
   .option:hover { border-color: #e8b95a; background: #fff5e0; }
@@ -73,13 +82,14 @@
   .result-card {
     background: #fffaf0; border-radius: 20px; padding: 20px;
     text-align: center; box-shadow: 0 4px 20px rgba(200,160,80,.12);
+    margin-top: 20px; /* 结果页稍微往下靠一点 */
   }
   .photo {
     width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
     border-radius: 16px; background: #f3e3c4; margin-bottom: 20px;
     position: relative; display: flex; align-items: center; justify-content: center;
   }
-  .photo-fallback { position: absolute; color: #b8a274; font-size: 14px; }
+  .photo-fallback { position: absolute; color: #b8a274; font-size: 15px; font-weight: 500; }
   .photo img {
     position: relative; z-index: 1;
     width: 100%; height: 100%; object-fit: cover; display: block;
@@ -93,7 +103,7 @@
   .result-desc { font-size: 15px; color: #7a6540; margin-bottom: 12px; }
   .result-traits { font-size: 15px; color: #6a5636; margin-bottom: 8px; letter-spacing: .5px; }
   .result-partners { font-size: 14px; color: #a8905f; margin-bottom: 8px; }
-  .actions { text-align: center; margin-top: 24px; }
+  .actions { text-align: center; margin-top: 24px; margin-bottom: 20px; }
 </style>
 </head>
 <body>
@@ -120,7 +130,6 @@
   <div class="screen" id="screen-result">
     <div class="result-card">
       <div class="photo" id="photoContainer">
-        <!-- 【修改点2】初始占位文字 -->
         <span class="photo-fallback">请稍后一会喵！</span>
       </div>
       <div class="hidden-badge" id="hiddenBadge">隐藏款 · 遇到算有缘</div>
@@ -385,7 +394,7 @@ function showResult() {
 
   const photoContainer = document.getElementById("photoContainer");
   if (photoContainer) {
-    // 【修改点3】加载文字提示
+    // 加载文字提示
     photoContainer.innerHTML = '<span class="photo-fallback">请稍后一会喵！</span>';
     
     const img = document.createElement("img");
