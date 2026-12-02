@@ -54,7 +54,7 @@
   .progress-inner { height: 100%; width: 0; background: #e8b95a; transition: width .3s ease; }
   .progress-text { font-size: 13px; color: #a8905f; text-align: right; font-weight: 500; }
 
-  .quiz-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 60px; }
+  .quiz-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
   
   .question { font-size: 20px; font-weight: 600; line-height: 1.5; margin-bottom: 28px; color: #4a3b22; text-align: center; }
   
@@ -62,10 +62,31 @@
     display: block; width: 100%; text-align: left; 
     background: #fffaf0; border: 1px solid #f0dfbe; border-radius: 14px;
     padding: 16px 18px; font-size: 16px; font-weight: 600; line-height: 1.6; color: #5a4a2f;
-    margin-bottom: 12px; cursor: pointer; transition: border-color .2s, background .2s;
+    margin-bottom: 12px; cursor: pointer; transition: all .2s;
   }
   .option:hover { border-color: #e8b95a; background: #fff5e0; }
   .option:active { background: #ffeed2; }
+  
+  .option.selected { 
+    border-color: #e8b95a; 
+    background: #ffe2a3; 
+    box-shadow: 0 2px 8px rgba(232,185,90,.3);
+  }
+
+  /* 返回上一题按钮 */
+  .nav-prev {
+    text-align: right;
+    margin-top: 10px;
+    padding-right: 5px;
+    height: 24px; 
+  }
+  .btn-prev {
+    background: none; border: none;
+    color: #a8905f; font-size: 14px; font-weight: 500;
+    cursor: pointer; display: none;
+    transition: color .2s;
+  }
+  .btn-prev:hover { color: #5a4a2f; }
 
   /* ================= 结果页 ================= */
   #screen-result { justify-content: flex-start; padding-top: 10px; }
@@ -74,16 +95,20 @@
     text-align: center; box-shadow: 0 4px 20px rgba(200,160,80,.12);
     margin-top: 20px;
   }
+  
   .photo {
-    width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
-    border-radius: 16px; background: #f3e3c4; margin-bottom: 20px;
+    width: 75%; max-width: 220px; 
+    aspect-ratio: 1 / 1; overflow: hidden;
+    border-radius: 50%; background: #f3e3c4; margin: 0 auto 20px; 
     position: relative; display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.05); 
   }
   .photo-fallback { position: absolute; color: #b8a274; font-size: 15px; font-weight: 500; }
   .photo img {
     position: relative; z-index: 1;
     width: 100%; height: 100%; object-fit: cover; display: block;
   }
+  
   .hidden-badge {
     display: none; font-size: 12px; color: #a8802f;
     border: 1px solid #e8b95a; border-radius: 999px;
@@ -93,7 +118,6 @@
   .result-name { font-size: 26px; font-weight: 700; margin-bottom: 8px; color: #4a3b22; }
   .result-desc { font-size: 15px; color: #7a6540; margin-bottom: 20px; font-weight: 500; }
   
-  /* 香气标签区 */
   .info-group { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }
   .result-scent { 
     font-size: 14px; color: #b57d3b; font-weight: 500;
@@ -102,25 +126,37 @@
     text-align: center; width: 100%; max-width: 320px;
   }
 
-  /* 香调成分区居中 */
+  /* 香调成分区 */
   .hybrid-info {
     margin-top: 15px;
     padding-top: 15px;
     border-top: 1px dashed #f0dfbe;
-    font-size: 14px;
+    font-size: 13px; 
     color: #a8905f;
     line-height: 1.8;
-    text-align: center;
+    text-align: center; 
+    padding-left: 10px;
+    padding-right: 10px;
   }
-  .hybrid-info b { color: #8a7550; font-weight: 600; }
-  .hybrid-title { text-align: center; margin-bottom: 10px; font-weight: 600; color: #b57d3b; font-size: 15px; }
+  .hybrid-title { text-align: center; margin-bottom: 12px; font-weight: 600; font-size: 14px; color: #b57d3b; }
   
-  .trait-tag {
-    font-size: 12px; color: #b57d3b;
-    background: #fff4e0;
+  /* 香调具体说明的渐变色系 */
+  .scent-notes {
+    color: #c98a3a; /* 暖焦糖色，区分于主香调名 */
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  /* 性格标签微缩胶囊 */
+  .trait-badge {
+    font-size: 11px;
+    color: #b57d3b;
+    background: #fff0db;
     padding: 2px 6px;
     border-radius: 4px;
     margin-left: 4px;
+    display: inline-block;
+    font-weight: 500;
   }
 
   .actions { text-align: center; margin-top: 24px; margin-bottom: 20px; }
@@ -144,6 +180,10 @@
     <div class="quiz-body">
       <div class="question" id="questionText"></div>
       <div id="options"></div>
+      
+      <div class="nav-prev">
+        <button class="btn-prev" id="btnPrev" onclick="prevQuestion()">← 返回上一题</button>
+      </div>
     </div>
   </div>
 
@@ -188,7 +228,7 @@ const questions = [
     ]
   },
   {
-    q: "设计野餐要办一场小型聚会，你更想：",
+    q: "设计野餐要策划一场“特别活动”，你更想：",
     options: [
       { text: "主动挑大梁，负责摇人、定场地、把控全场的节奏", scores: { "离谱": 3, "bb鸡": 2 } },
       { text: "愿意配合打下手，不过重心还是放在和大家一起吃吃喝喝上", scores: { "偷肥": 2, "肥妹": 2, "七喜": 1 } },
@@ -206,17 +246,17 @@ const questions = [
   {
     q: "桌上只剩最后一包你最喜欢的零食：",
     options: [
-      { text: "毫不犹豫直接拆开吃掉，主打一个先吃为敬", scores: { "米兜": 3, "偷肥": 2 } },
+      { text: "自己先拆开吃掉，主打一个先吃为敬", scores: { "米兜": 3, "偷肥": 2 } },
       { text: "嘴上问谁要吃，其实自己默默盯着咽口水，等人递过来", scores: { "肥妹": 3, "路虎": 1 } },
       { text: "大方拆开招呼大家一起吃，分享才更香", scores: { "七喜": 2, "奈奈": 2 } }
     ]
   },
   {
-    q: "被人当面夸奖（比如“你今天真好看/状态真好”）：",
+    q: "被人夸“你今天状态真好/真漂亮”：",
     options: [
-      { text: "大方接受并顺便嘚瑟一下，甚至想给大家表演个才艺", scores: { "bb鸡": 3, "奈奈": 2 } },
-      { text: "表面假装淡定说“没有啦一般般”，其实心里尾巴早翘上天", scores: { "肥妹": 2, "路虎": 2 } },
-      { text: "礼貌笑笑说谢谢，心里默默犯嘀咕：突然夸我，是不是有事求我？", scores: { "小猪": 3, "阿东": 1 } }
+      { text: "自信认领并展示才艺：“哎呀，被你发现了！”", scores: { "bb鸡": 3, "奈奈": 2 } },
+      { text: "表面云淡风轻“一般般啦”，其实尾巴早翘上天", scores: { "肥妹": 2, "米兜": 2 } },
+      { text: "礼貌微笑点头，心里OS：突然夸我？有什么企图？", scores: { "小猪": 3, "阿东": 1 } }
     ]
   },
   {
@@ -228,7 +268,7 @@ const questions = [
     ]
   },
   {
-    q: "想做的事被劝住，比如活动临时改流程：",
+    q: "和大家一起想做的事临时被打断，比如活动突然改流程：",
     options: [
       { text: "会有点生气，强烈要求按原来的计划走，我有自己的节奏", scores: { "米兜": 3, "小猪": 2 } },
       { text: "无所谓，怎么改都行，听大家安排就行", scores: { "七喜": 3, "偷肥": 1 } },
@@ -252,32 +292,18 @@ const questions = [
   }
 ];
 
-// ============ 结果数据 ============
+// ============ 结果数据（性格标签统一为3字·3字结构，小字颜色分类） ============
 const results = {
-  "偷肥": { desc: "先找零食再慢慢观察世界", img: "images/toufei.jpg", scent: "兜里总藏着零食，有点像你的香气…<br><b>偷吃一口黄油曲奇</b><br><span style='font-size:12px; font-weight:400;'>焦糖黄油 · 烤坚果</span>" },
-  "肥妹": { desc: "喜欢你会让你知道", img: "images/feimei.jpg", scent: "让人想抱抱，凑近一点是…<br><b>刚洗完澡的宝宝香</b><br><span style='font-size:12px; font-weight:400;'>婴儿皂香 · 奶香白麝香</span>" },
-  "奈奈": { desc: "看到好玩的就想冲", img: "images/nainai.jpg", scent: "跑起来带风，属于你的明快香气是…<br><b>爆汁大柚子与野草</b><br><span style='font-size:12px; font-weight:400;'>葡萄柚 · 绿叶 · 干净皂感</span>" },
-  "七喜": { desc: "稳一点也欢脱一点", img: "images/qixi.jpg", scent: "让人安心，你身上淡淡的…<br><b>温吞的白桃乌龙茶</b><br><span style='font-size:12px; font-weight:400;'>白桃 · 乌龙茶 · 雪松</span>" },
-  "米兜": { desc: "可以给建议但我自己判断", img: "images/midou.jpg", scent: "拽拽的不好惹，但专属你的个性香气是…<br><b>机车夹克与黑胡椒</b><br><span style='font-size:12px; font-weight:400;'>粉红胡椒 · 皮革 · 广藿香</span>" },
-  "小猪": { desc: "安静成熟但边界很硬", img: "images/xiaozhu.jpg", scent: "别靠太近哦，留有余地的香气是…<br><b>雨后高冷猫薄荷</b><br><span style='font-size:12px; font-weight:400;'>青苔 · 潮湿绿意 · 白麝香</span>" },
-  "路虎": { desc: "会招呼人也会搞点小状况", img: "images/luhu.jpg", scent: "自带显眼包 BGM，像打翻了的…<br><b>微醺气泡水</b><br><span style='font-size:12px; font-weight:400;'>青柠 · 朗姆酒 · 薄荷</span>" },
-  "离谱": { desc: "场子我组风格要有我的审美", img: "images/lipu.jpg", scent: "主打香臭香臭，极其挑人的…<br><b>怪味冬瓜茶</b><br><span style='font-size:12px; font-weight:400;'>冬瓜茶 · 焦糖 · 奇特发酵树脂</span>" },
-  "bb鸡": { desc: "独立和亲人不冲突", img: "images/bbji.jpg", scent: "飞过来带起的风里，有软糯又独立的…<br><b>烤火麻薯</b><br><span style='font-size:12px; font-weight:400;'>糯米 · 椰奶 · 暖调檀木</span>" },
-  "阿东": { desc: "我自己能过也愿意跟你玩", img: "images/adong.jpg", scent: "偶尔靠近，风里夹杂着微苦的…<br><b>流浪雨夜与旧书页</b><br><span style='font-size:12px; font-weight:400;'>雨水 · 旧纸张 · 旷野泥土</span>" }
-};
-
-// ============ 性格标签库 ============
-const traitMap = {
-  "偷肥": "低电量 · 零食脑",
-  "肥妹": "高敏 · 怂但直球",
-  "奈奈": "高能量 · 漂亮悍匪",
-  "七喜": "情绪稳定 · 稳中带皮",
-  "米兜": "反骨 · 小犟种",
-  "小猪": "边界感成精 · 猫系淡人",
-  "路虎": "显眼包 · 整活选手",
-  "离谱": "精致折腾 · 审美主理人",
-  "bb鸡": "自洽独美 · 抽离感",
-  "阿东": "野生淡人 · 自由散漫"
+  "偷肥": { desc: "先找零食再慢慢观察世界", traits: "低电量 · 零食脑", img: "images/toufei.jpg", scent: "兜里总藏着零食，有点像你的香气…<br><b>偷吃一口黄油曲奇</b><br><span class='scent-notes'>焦糖黄油 · 烤坚果</span>" },
+  "肥妹": { desc: "喜欢你会让你知道", traits: "高敏型 · 直球怪", img: "images/feimei.jpg", scent: "让人想抱抱，凑近一点是…<br><b>刚洗完澡的宝宝香</b><br><span class='scent-notes'>婴儿皂香 · 奶香白麝香</span>" },
+  "奈奈": { desc: "看到好玩的就想冲", traits: "高能量 · 莽撞派", img: "images/nainai.jpg", scent: "跑起来带风，属于你的明快香气是…<br><b>爆汁大柚子与野草</b><br><span class='scent-notes'>葡萄柚 · 绿叶 · 干净皂感</span>" },
+  "七喜": { desc: "稳一点也欢脱一点", traits: "情绪稳 · 端水师", img: "images/qixi.jpg", scent: "让人安心，你身上淡淡的…<br><b>温吞的白桃乌龙茶</b><br><span class='scent-notes'>白桃 · 乌龙茶 · 雪松</span>" },
+  "米兜": { desc: "可以给建议但我自己判断", traits: "反骨型 · 小犟种", img: "images/midou.jpg", scent: "拽拽的不好惹，但专属你的个性香气是…<br><b>机车夹克与黑胡椒</b><br><span class='scent-notes'>粉红胡椒 · 皮革 · 广藿香</span>" },
+  "小猪": { desc: "安静成熟但边界很硬", traits: "高边界 · 猫系人", img: "images/xiaozhu.jpg", scent: "别靠太近哦，留有余地的香气是…<br><b>雨后高冷猫薄荷</b><br><span class='scent-notes'>青苔 · 潮湿绿意 · 白麝香</span>" },
+  "路虎": { desc: "会招呼人也会搞点小状况", traits: "显眼包 · 整活王", img: "images/luhu.jpg", scent: "自带显眼包 BGM，像打翻了的…<br><b>微醺气泡水</b><br><span class='scent-notes'>青柠 · 朗姆酒 · 薄荷</span>" },
+  "离谱": { desc: "场子我组风格要有我的审美", traits: "审美控 · 折腾王", img: "images/lipu.jpg", scent: "主打香臭香臭，极其挑人的…<br><b>怪味冬瓜茶</b><br><span class='scent-notes'>冬瓜茶 · 焦糖 · 奇特发酵树脂</span>" },
+  "bb鸡": { desc: "独立和亲人不冲突", traits: "自洽型 · 抽离感", img: "images/bbji.jpg", scent: "飞过来带起的风里，有软糯又独立的…<br><b>烤火麻薯</b><br><span class='scent-notes'>糯米 · 椰奶 · 暖调檀木</span>" },
+  "阿东": { desc: "我自己能过也愿意跟你玩", traits: "野生型 · 自由魂", img: "images/adong.jpg", scent: "偶尔靠近，风里夹杂着微苦的…<br><b>流浪雨夜与旧书页</b><br><span class='scent-notes'>雨水 · 旧纸张 · 旷野泥土</span>" }
 };
 
 // ============ 状态 ============
@@ -309,33 +335,56 @@ function renderQuestion() {
   document.getElementById("progressText").textContent = "第 " + (current + 1) + " / " + questions.length + " 题";
   document.getElementById("questionText").textContent = q.q;
 
+  const btnPrev = document.getElementById("btnPrev");
+  if (current === 0) {
+    btnPrev.style.display = "none";
+  } else {
+    btnPrev.style.display = "inline-block";
+  }
+
   const opts = document.getElementById("options");
   opts.innerHTML = "";
   q.options.forEach((opt, idx) => {
     const btn = document.createElement("button");
     btn.className = "option";
+    if (answers[current] === idx) {
+      btn.classList.add("selected");
+    }
     btn.textContent = opt.text;
     btn.onclick = () => chooseOption(idx);
     opts.appendChild(btn);
   });
 }
 
+function recalculateScores() {
+  Object.keys(results).forEach(k => scores[k] = 0);
+  for (let i = 0; i < answers.length; i++) {
+    if (answers[i] !== undefined) {
+      const opt = questions[i].options[answers[i]];
+      for (const key in opt.scores) {
+        scores[key] += opt.scores[key];
+      }
+    }
+  }
+}
+
 function chooseOption(idx) {
   if (current >= questions.length) return;
-
-  const opt = questions[current].options[idx];
-  if (!opt) return;
-
   answers[current] = idx;
-  for (const key in opt.scores) {
-    scores[key] = (scores[key] || 0) + opt.scores[key];
-  }
+  recalculateScores();
   current++;
 
   if (current < questions.length) {
     renderQuestion();
   } else {
     showResult(); 
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion(); 
   }
 }
 
@@ -346,26 +395,31 @@ function pickFrom(candidates, priority) {
   return null;
 }
 
-// ============ 修复后的计算逻辑 ============
 function getResult(answers, scores) {
-  const realRanking = Object.entries(scores)
-    .filter(item => item[0] !== "阿东" && item[1] > 0)
-    .sort((a, b) => b[1] - a[1]);
+  const allScores = Object.entries(scores).map(([name, score]) => ({ name, score }));
+  const chars = allScores.filter(item => item.name !== "阿东");
+  chars.sort((a, b) => b.score - a.score);
 
-  if (realRanking.length === 0) realRanking.push(["偷肥", 1]);
+  let maxScore = chars[0].score;
+  let candidates = chars.filter(c => c.score === maxScore).map(c => c.name);
 
-  let picked = realRanking[0][0];
-
-  const maxScore = realRanking[0][1];
-  const candidates = realRanking.filter(c => c[1] === maxScore).map(c => c[0]);
-  
-  if (candidates.length > 1) {
+  let picked;
+  if (candidates.length === 1) {
+    picked = candidates[0];
+  } else {
     const q4 = answers[3];
     const q8 = answers[7];
     let p = null;
-    if (q4 === 0 || q8 === 0) p = pickFrom(candidates, ["米兜", "路虎", "奈奈"]);
-    else if (q4 === 1 || q8 === 2) p = pickFrom(candidates, ["小猪", "阿东", "肥妹"]);
-    if (!p) p = pickFrom(candidates, ["离谱", "bb鸡", "七喜", "偷肥", "米兜", "小猪"]);
+
+    if (q4 === 0 || q8 === 0) {
+      p = pickFrom(candidates, ["米兜", "路虎", "奈奈"]);
+    } else if (q4 === 1 || q8 === 2) {
+      p = pickFrom(candidates, ["小猪", "阿东", "肥妹"]);
+    }
+
+    if (!p) {
+      p = pickFrom(candidates, ["离谱", "bb鸡", "七喜", "偷肥", "米兜", "小猪"]);
+    }
     picked = p || candidates[0];
   }
 
@@ -374,42 +428,63 @@ function getResult(answers, scores) {
     picked = "阿东";
   }
 
-  let pMain = 0, pSec = 0, pTer = 0;
-  const top3 = realRanking.slice(0, 3);
-  const sum = top3.reduce((acc, cur) => acc + cur[1], 0);
-
-  if (top3.length === 1) {
-    pMain = 100;
-  } else if (top3.length === 2) {
-    pMain = Math.round((top3[0][1] / sum) * 100);
-    pSec = 100 - pMain;
-  } else {
-    pMain = Math.round((top3[0][1] / sum) * 100);
-    pSec = Math.round((top3[1][1] / sum) * 100);
-    pTer = 100 - pMain - pSec;
+  let totalTopScore = 0;
+  let topNames = [];
+  let topScores = [];
+  
+  if (picked === "阿东") {
+    topNames.push("阿东");
+    topScores.push(scores["阿东"] || 5);
   }
 
-  if (pSec > pMain) pSec = pMain;
-  if (pTer > pSec) pTer = pSec;
-  if (pMain + pSec + pTer !== 100) pTer = 100 - pMain - pSec;
+  for (let i = 0; i < chars.length; i++) {
+    if (chars[i].name !== picked && chars[i].score > 0) {
+      topNames.push(chars[i].name);
+      topScores.push(chars[i].score);
+      if (topNames.length >= 3) break;
+    }
+  }
+  
+  if (picked !== "阿东") {
+     topNames.unshift(picked);
+     topScores.unshift(maxScore);
+  }
+  
+  let sum = topScores.reduce((a, b) => a + b, 0);
+  let pMain = 0, pSec = 0, pTer = 0;
+
+  if (sum > 0) {
+    if (topNames.length === 1) {
+      pMain = 100;
+    } else if (topNames.length === 2) {
+      pMain = Math.round((topScores[0] / sum) * 100);
+      pSec = 100 - pMain;
+    } else {
+      pMain = Math.round((topScores[0] / sum) * 100);
+      pSec = Math.round((topScores[1] / sum) * 100);
+      pTer = 100 - pMain - pSec;
+    }
+  } else {
+    pMain = 100;
+  }
 
   return {
     main: picked,
-    top3: top3,
     pMain: pMain,
+    sec: topNames[1] || null,
     pSec: pSec,
+    ter: topNames[2] || null,
     pTer: pTer
   };
 }
 
-// ============ 展示结果 ============
 function showResult() {
   let resData;
   try {
     resData = getResult(answers, scores);
   } catch (e) {
     console.error("计算出错", e);
-    resData = { main: "偷肥", top3: [["偷肥", 10]], pMain: 100, pSec: 0, pTer: 0 }; 
+    resData = { main: "偷肥", pMain: 100, sec: null, secP: 0, ter: null, terP: 0 }; 
   }
   
   const data = results[resData.main] || results["偷肥"];
@@ -427,32 +502,19 @@ function showResult() {
   
   let hybridText = `<div class="hybrid-title">🧪 你的专属性格香调</div>`;
   
-  if (resData.main === "阿东") {
-    hybridText += `<div style="margin-bottom: 12px; font-weight: bold; color: #e8a87c; font-size: 15px;">
-      ✨ 隐藏特调：阿东 <span class="trait-tag" style="color:#e8a87c; background:#fff0e0;">${traitMap["阿东"]}</span>
-    </div>`;
-  }
-
-  const r0 = resData.top3[0];
-  const r1 = resData.top3[1];
-  const r2 = resData.top3[2];
-
-  if (resData.top3.length === 1) {
-    hybridText += `极其纯粹的 <b>100% ${r0[0]}</b> <span class="trait-tag">${traitMap[r0[0]]}</span><br><span style="font-size:12px; margin-top:5px; display:inline-block;">单方精油体质！</span>`;
+  if (resData.pMain === 100) {
+    hybridText += `<div style="text-align:center;">极其纯粹的 <b>100% ${resData.main}</b> <span class="trait-badge">${data.traits}</span></div>`;
   } else {
-    hybridText += `<div style="margin-bottom: 8px;">
-      <b>前调 (第一印象)</b>：${resData.pMain}% 的 ${r0[0]} <span class="trait-tag">${traitMap[r0[0]]}</span>
-    </div>`;
+    const traitMain = results[resData.main].traits;
+    hybridText += `<div style="margin-bottom:6px;"><b>前调 (第一印象)</b>：${resData.pMain}% 的 ${resData.main} <span class="trait-badge">${traitMain}</span></div>`;
     
-    if (r1) {
-      hybridText += `<div style="margin-bottom: 8px;">
-        <b>中调 (核心灵魂)</b>：${resData.pSec}% 的 ${r1[0]} <span class="trait-tag">${traitMap[r1[0]]}</span>
-      </div>`;
+    if (resData.sec && resData.pSec > 0) {
+      const traitSec = results[resData.sec].traits;
+      hybridText += `<div style="margin-bottom:6px;"><b>中调 (核心灵魂)</b>：${resData.pSec}% 的 ${resData.sec} <span class="trait-badge">${traitSec}</span></div>`;
     }
-    if (r2 && resData.pTer > 0) {
-      hybridText += `<div>
-        <b>后调 (隐秘余香)</b>：${resData.pTer}% 的 ${r2[0]} <span class="trait-tag">${traitMap[r2[0]]}</span>
-      </div>`;
+    if (resData.ter && resData.pTer > 0) {
+      const traitTer = results[resData.ter].traits;
+      hybridText += `<div><b>后调 (隐秘余香)</b>：${resData.pTer}% 的 ${resData.ter} <span class="trait-badge">${traitTer}</span></div>`;
     }
   }
 
@@ -462,12 +524,24 @@ function showResult() {
   if (photoContainer) {
     photoContainer.innerHTML = '<span class="photo-fallback">请稍后一会喵！</span>';
     
-    const img = document.createElement("img");
+    // 修复图片加载：确保路径正确且 DOM 成功插入
+    const img = new Image();
     img.src = data.img;
     img.alt = resData.main;
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'cover';
+    img.style.display = 'block';
+    img.style.position = 'relative';
+    img.style.zIndex = '1';
+
     img.onload = function() {
       photoContainer.innerHTML = "";
       photoContainer.appendChild(img);
+    };
+    img.onerror = function() {
+      console.log("图片加载失败，请检查路径：", data.img);
+      photoContainer.innerHTML = `<span class="photo-fallback" style="color:#d9534f;">图片飞走了，路径可能不对</span>`;
     };
   }
 }
