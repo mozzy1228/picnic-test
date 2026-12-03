@@ -50,26 +50,20 @@
   .btn-prev { background: none; border: none; color: #a8905f; font-size: 14px; font-weight: 500; cursor: pointer; display: none; transition: color .2s; }
   .btn-prev:hover { color: #5a4a2f; }
 
-  /* ================= 结果页 ================= */
+  /* 结果页 */
   #screen-result { justify-content: flex-start; padding-top: 10px; }
   .result-card { background: #fffaf0; border-radius: 20px; padding: 24px 20px; text-align: center; box-shadow: 0 4px 20px rgba(200,160,80,.12); margin-top: 20px; }
   
-  /* 【优化点】增加了白色边框和柔和的外阴影 */
   .photo {
     width: 75%; max-width: 220px; aspect-ratio: 1 / 1; overflow: hidden; 
-    border-radius: 50%; 
-    background: #f3e3c4; 
-    margin: 0 auto 20px; 
+    border-radius: 50%; background: #f3e3c4; margin: 0 auto 20px; 
     position: relative; display: flex; align-items: center; justify-content: center; 
-    border: 4px solid #fff; /* 白色描边，增加相框感 */
-    box-shadow: 0 8px 24px rgba(200, 160, 80, 0.3); /* 暖色调外阴影，增加悬浮层次感 */
+    border: 4px solid #fff; box-shadow: 0 8px 24px rgba(200, 160, 80, 0.3); 
   }
-  
   .photo-fallback { position: absolute; color: #b8a274; font-size: 15px; font-weight: 500; }
   .photo img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
   
   .hidden-badge { display: none; font-size: 12px; color: #a8802f; border: 1px solid #e8b95a; border-radius: 999px; padding: 2px 10px; margin-bottom: 12px; }
-  
   .result-name { font-size: 26px; font-weight: 700; margin-bottom: 8px; color: #4a3b22; }
   .result-desc { font-size: 15px; color: #7a6540; margin-bottom: 20px; font-weight: 500; }
   
@@ -91,7 +85,7 @@
   <div class="screen active" id="screen-intro">
     <div class="intro">
       <h1>测测你是野餐的<br>哪只小可爱</h1>
-      <p>10 道日常小题<br>看看你像设计野餐里的谁</p>
+      <p>12 道日常小题<br>看看你像设计野餐里的谁</p>
       <button class="btn" onclick="startTest()">开始测试</button>
     </div>
   </div>
@@ -124,6 +118,7 @@
 </div>
 
 <script>
+// 【12题版】精细调优权重
 const questions = [
   {
     q: "周末突然空出半天，你的第一反应是：",
@@ -137,16 +132,39 @@ const questions = [
     q: "朋友突然说“设计野餐今天有活动，来吗？”：",
     options: [
       { text: "先问清楚有谁去、是什么主题，心里盘算一下再决定去不去", scores: { "偷肥": 2, "小猪": 2 } },
-      { text: "觉得挺有意思就一口答应，去了再说，反正在家也是闲着", scores: { "奈奈": 2, "路虎": 2, "离谱": 2 } },
+      { text: "觉得挺有意思就一口答应，去了再说，反正在家也是闲着", scores: { "奈奈": 2, "路虎": 2, "离谱": 1 } },
       { text: "虽然想去，但一想到社交就有点累，纠结半天还是找借口推了", scores: { "阿东": 2, "肥妹": 2 } }
+    ]
+  },
+  {
+    q: "你的风格和审美更接近：",
+    options: [
+      { text: "必须要有自己的独特风格，不喜欢烂大街的东西", scores: { "离谱": 3, "米兜": 1 } },
+      { text: "舒服顺眼就行，简简单单，不需要太折腾", scores: { "七喜": 2, "偷肥": 2, "阿东": 1 } }
     ]
   },
   {
     q: "设计野餐要策划一场“特别活动”，你更想：",
     options: [
-      { text: "主动挑大梁，负责摇人、定场地、把控全场的节奏", scores: { "离谱": 3, "bb鸡": 2 } },
-      { text: "愿意配合打下手，不过重心还是放在和大家一起吃吃喝喝上", scores: { "偷肥": 2, "肥妹": 2, "七喜": 1 } },
-      { text: "不想被安排固定任务，比起按部就班，更想按自己的节奏随性玩", scores: { "米兜": 2, "小猪": 2, "路虎": 1, "阿东": 1 } }
+      { text: "主动挑大梁，负责摇人、定场地、把控全场的节奏", scores: { "离谱": 2, "bb鸡": 3 } },
+      { text: "愿意配合打下手，不过重心还是放在和大家一起吃吃喝喝上", scores: { "七喜": 2, "肥妹": 2, "偷肥": 1 } },
+      { text: "不想被安排固定任务，比起按部就班，更想按自己的节奏随性玩", scores: { "米兜": 3, "小猪": 2, "路虎": 1 } }
+    ]
+  },
+  {
+    q: "店里来了新朋友/新客人：",
+    options: [
+      { text: "主动上前打招呼，聊得来就多聊几句，一点不怯场", scores: { "bb鸡": 3, "奈奈": 2 } },
+      { text: "先远远看着，暗中观察对方的性格，等熟了再靠近", scores: { "偷肥": 2, "小猪": 2, "阿东": 1 } },
+      { text: "自己玩自己的，不主动找事，但也不怕被搭话", scores: { "米兜": 2, "路虎": 1 } }
+    ]
+  },
+  {
+    q: "在聚会里社交电量耗尽时，你通常会：",
+    options: [
+      { text: "找个角落自己待着，或者干脆找个借口先溜", scores: { "偷肥": 3, "阿东": 2, "小猪": 1 } },
+      { text: "越玩越兴奋，甚至开始主动拉人去下半场", scores: { "路虎": 3, "奈奈": 2 } },
+      { text: "留在原地陪大家，但已经开始神游天外了", scores: { "七喜": 2, "肥妹": 2 } }
     ]
   },
   {
@@ -155,6 +173,22 @@ const questions = [
       { text: "当场直接怼回去，一点面子都不给留，气势不能输", scores: { "米兜": 3, "路虎": 2, "奈奈": 1 } },
       { text: "不搭腔，直接冷脸看着他，让他自己觉得尴尬闭嘴", scores: { "小猪": 3, "阿东": 1 } },
       { text: "虽然心里不太高兴，但为了不扫兴还是笑笑敷衍过去", scores: { "肥妹": 3, "七喜": 1 } }
+    ]
+  },
+  {
+    q: "和大家一起想做的事临时被打断，比如活动突然改流程：",
+    options: [
+      { text: "会有点生气，强烈要求按原来的计划走，我有自己的节奏", scores: { "米兜": 3, "小猪": 2 } },
+      { text: "无所谓，怎么改都行，听大家安排就行", scores: { "七喜": 3, "偷肥": 1 } },
+      { text: "有点不情愿，但为了顾全大局还是默默配合", scores: { "肥妹": 2, "bb鸡": 2 } }
+    ]
+  },
+  {
+    q: "遇到突发小状况（比如活动现场音响突然坏了）：",
+    options: [
+      { text: "觉得好离谱，直接笑出声，或者干脆上去搞怪救场", scores: { "路虎": 3, "奈奈": 2, "离谱": 1 } },
+      { text: "第一时间找工作人员，或者自己上手想办法解决", scores: { "bb鸡": 3, "七喜": 1, "米兜": 1 } },
+      { text: "默默退到一边，等事情解决，不想引人注目", scores: { "阿东": 2, "小猪": 2, "肥妹": 1 } }
     ]
   },
   {
@@ -174,34 +208,11 @@ const questions = [
     ]
   },
   {
-    q: "店里来了新朋友/新客人：",
-    options: [
-      { text: "主动上前打招呼，聊得来就多聊几句，一点不怯场", scores: { "bb鸡": 3, "奈奈": 2, "离谱": 1 } },
-      { text: "先远远看着，暗中观察对方的性格，等熟了再靠近", scores: { "偷肥": 2, "小猪": 2, "阿东": 1 } },
-      { text: "自己玩自己的，不主动找事，但也不怕被搭话", scores: { "米兜": 2, "路虎": 2 } }
-    ]
-  },
-  {
-    q: "和大家一起想做的事临时被打断，比如活动突然改流程：",
-    options: [
-      { text: "会有点生气，强烈要求按原来的计划走，我有自己的节奏", scores: { "米兜": 3, "小猪": 2 } },
-      { text: "无所谓，怎么改都行，听大家安排就行", scores: { "七喜": 3, "偷肥": 1 } },
-      { text: "有点不情愿，但为了顾全大局还是默默配合", scores: { "肥妹": 2, "bb鸡": 2 } }
-    ]
-  },
-  {
     q: "朋友群里突然热闹起来，你更像：",
     options: [
       { text: "很少说话，偶尔点开看看大家在聊什么，默默潜水", scores: { "阿东": 3, "偷肥": 2 } },
       { text: "只跟认识的人聊天，如果是陌生人太多的局就只看着", scores: { "肥妹": 2, "小猪": 2 } },
       { text: "积极参与，群里的热场子和话题不能没有我", scores: { "奈奈": 2, "路虎": 2, "bb鸡": 1 } }
-    ]
-  },
-  {
-    q: "你的风格和审美更接近：",
-    options: [
-      { text: "必须要有自己的独特风格，不喜欢烂大街的东西", scores: { "离谱": 3, "米兜": 1 } },
-      { text: "舒服顺眼就行，简简单单，不需要太折腾", scores: { "七喜": 2, "偷肥": 2, "阿东": 1 } }
     ]
   }
 ];
@@ -293,15 +304,16 @@ function getResult(answers, scores) {
   if (candidates.length === 1) {
     picked = candidates[0];
   } else {
-    const q4 = answers[3], q8 = answers[7];
+    const q7 = answers[6], q8 = answers[7];
     let p = null;
-    if (q4 === 0 || q8 === 0) p = pickFrom(candidates, ["米兜", "路虎", "奈奈"]);
-    else if (q4 === 1 || q8 === 2) p = pickFrom(candidates, ["小猪", "阿东", "肥妹"]);
-    if (!p) p = pickFrom(candidates, ["离谱", "bb鸡", "七喜", "偷肥", "米兜", "小猪"]);
+    if (q7 === 0 || q8 === 0) p = pickFrom(candidates, ["米兜", "路虎", "奈奈"]);
+    else if (q7 === 1 || q8 === 2) p = pickFrom(candidates, ["小猪", "阿东", "肥妹"]);
+    if (!p) p = pickFrom(candidates, ["离谱", "bb鸡", "七喜", "偷肥", "米兜", "小猪", "路虎"]);
     picked = p || candidates[0];
   }
 
-  const isHidden = answers[8] === 0 && answers[1] === 2;
+  // 隐藏阿东：第12题(潜水) + 第2题(推了)
+  const isHidden = answers[11] === 0 && answers[1] === 2;
   if (isHidden && ["肥妹", "偷肥", "七喜"].indexOf(picked) === -1) {
     picked = "阿东";
   }
