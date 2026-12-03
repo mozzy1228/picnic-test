@@ -47,16 +47,9 @@
   .progress-text { font-size: 14px; color: var(--text-sub); text-align: right; font-weight: 600; }
   .quiz-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
   
-  /* 题干左对齐 */
   .question { 
-    font-size: 20px; 
-    font-weight: 800; 
-    line-height: 1.5; 
-    margin-bottom: 28px; 
-    color: var(--text-main); 
-    text-align: left; 
-    padding: 0 10px; 
-    letter-spacing: 0.5px;
+    font-size: 20px; font-weight: 800; line-height: 1.5; margin-bottom: 28px; 
+    color: var(--text-main); text-align: left; padding: 0 10px; letter-spacing: 0.5px;
   }
   
   .option {
@@ -76,16 +69,14 @@
   /* ================= 结果页 ================= */
   #screen-result { justify-content: flex-start; padding-top: 10px; }
   .result-card { 
-    background: var(--card-white); border-radius: 24px; padding: 30px 20px 40px; 
+    background: var(--card-white); border-radius: 24px; padding: 24px 10px 40px; 
     text-align: center; box-shadow: 0 10px 30px rgba(232,213,181,.3); margin-top: 20px; 
   }
   
-  /* 🎞️ 相册区（单张独立展示，控制最大尺寸） */
+  /* 🎞️ 相册区 */
   .photo-wrapper { 
     position: relative; 
     width: 100%; 
-    /* 🌟 核心修改：限制最大宽度为 240px，这样就不会大得离谱了 */
-    max-width: 240px; 
     margin: 0 auto 15px; 
   }
   
@@ -95,33 +86,35 @@
     scroll-snap-type: x mandatory; 
     -webkit-overflow-scrolling: touch; 
     width: 100%; 
-    padding: 15px 0; 
+    padding: 20px 0; /* 上下留白保护阴影 */
   }
   .slider::-webkit-scrollbar { display: none; }
   
   .slide-item {
-    flex: 0 0 100%; /* 每次滑动依然占满 wrapper 的 100% */
+    /* 🌟 核心修改：宽度占70%，左右各留15%的透明边距，刚好占满屏幕 */
+    flex: 0 0 70%; 
+    margin: 0 15%; 
     aspect-ratio: 1 / 1; 
     border-radius: 16px; 
     background: var(--card-white);
-    /* 四周均匀扩散的阴影 */
-    box-shadow: 0 0 20px rgba(200, 160, 80, 0.2); 
+    /* 四周均匀散开的柔和阴影 */
+    box-shadow: 0 0 25px rgba(200, 160, 80, 0.25); 
     overflow: hidden;
     scroll-snap-align: center; 
     position: relative;
   }
-
-  /* 🌟 修复图片 alt 文字乱入的问题 */
-  .slide-item img { 
-    width: 100%; height: 100%; object-fit: cover; display: block; 
-    font-size: 0; /* 隐藏由于图片加载失败显示的 alt 文字 */
-    color: transparent;
+  
+  /* 移除原本需要的伪元素，因为现在的 margin 已经完美实现了居中 */
+  .slider::before, .slider::after {
+    display: none; 
   }
+
+  .slide-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
   
   .error-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #d9534f; font-size: 13px; font-weight: 700; text-align: center; width: 80%; }
 
   /* 底部小圆点 */
-  .dots { display: flex; justify-content: center; gap: 6px; height: 8px; }
+  .dots { display: flex; justify-content: center; gap: 6px; height: 8px; margin-top: 5px; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sand-border); transition: all 0.3s; }
   .dot.active { background: var(--btn-yellow); width: 18px; border-radius: 4px; }
 
@@ -175,7 +168,6 @@
   <div class="screen" id="screen-result">
     <div class="result-card">
       
-      <!-- 滑动卡片相册 -->
       <div class="photo-wrapper">
         <div class="slider" id="photoContainer"></div>
         <div class="dots" id="dotsContainer"></div>
@@ -471,7 +463,6 @@ function showResult() {
       
       if (index === 0) {
         img.onerror = function() {
-          this.style.display = 'none'; // 隐藏裂开的图片图标
           card.innerHTML = `<div class="error-text">图片飞走了</div>`;
         };
       }
@@ -487,9 +478,11 @@ function showResult() {
     if (data.imgs.length > 1) {
       dotsContainer.style.display = "flex"; 
       photoContainer.addEventListener("scroll", () => {
-        const cardWidth = photoContainer.querySelector('.slide-item').offsetWidth; 
+        // 🌟 因为每张图占据的总宽度刚好等于屏幕宽度（70%卡片 + 15% + 15%边距 = 100%）
+        // 所以直接用 scrollLeft 除以 容器宽度，即可精准算出当前是第几张
+        const containerWidth = photoContainer.clientWidth;
         const scrollLeft = photoContainer.scrollLeft;
-        const activeIndex = Math.round(scrollLeft / cardWidth);
+        const activeIndex = Math.round(scrollLeft / containerWidth);
         
         const dots = dotsContainer.querySelectorAll(".dot");
         dots.forEach((dot, i) => {
