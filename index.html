@@ -8,16 +8,15 @@
 <meta http-equiv="Expires" content="0" />
 <title>来「设计野餐」捕获你的萌宠分身</title>
 <style>
-  /* 🎨 核心配色（提取自插画） */
+  /* 🎨 核心配色 */
   :root {
-    --bg-color: #F9F6EB;       /* 奶油米白（背景） */
-    --text-main: #3D332B;      /* 深咖色（主文字） */
-    --text-sub: #8A7C71;       /* 浅灰咖（副文字） */
-    --btn-yellow: #F2B84B;     /* 姜黄色（主按钮、高亮） */
-    --sand-border: #E8D5B5;    /* 暖沙色（边框、进度条底） */
-    --sea-blue: #7BA6C5;       /* 莫兰迪海蓝（香调小字） */
-    --pink-dirty: #E07B7B;     /* 脏粉色（标签底色） */
-    --card-white: #FFFFFF;     /* 卡片纯白 */
+    --bg-color: #F9F6EB;       
+    --text-main: #3D332B;      
+    --text-sub: #8A7C71;       
+    --btn-yellow: #F2B84B;     
+    --sand-border: #E8D5B5;    
+    --sea-blue: #7BA6C5;       
+    --card-white: #FFFFFF;     
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -52,19 +51,13 @@
   
   .option {
     display: block; width: 100%; text-align: left; 
-    background: var(--card-white); 
-    border: 2px solid var(--sand-border); 
-    border-radius: 16px;
+    background: var(--card-white); border: 2px solid var(--sand-border); border-radius: 16px;
     padding: 18px 20px; font-size: 16px; font-weight: 600; line-height: 1.6; color: var(--text-main);
     margin-bottom: 14px; cursor: pointer; transition: all .2s;
   }
   .option:hover { border-color: var(--btn-yellow); }
   .option:active { transform: scale(.98); }
-  .option.selected { 
-    border-color: var(--btn-yellow); 
-    background: #FFF9EE; 
-    box-shadow: 0 2px 10px rgba(242,184,75,.15); 
-  }
+  .option.selected { border-color: var(--btn-yellow); background: #FFF9EE; box-shadow: 0 2px 10px rgba(242,184,75,.15); }
 
   .nav-prev { text-align: right; margin-top: 10px; padding-right: 5px; height: 24px; }
   .btn-prev { background: none; border: none; color: var(--text-sub); font-size: 14px; font-weight: 600; cursor: pointer; display: none; transition: color .2s; }
@@ -73,42 +66,52 @@
   /* ================= 结果页 ================= */
   #screen-result { justify-content: flex-start; padding-top: 10px; }
   .result-card { 
-    background: var(--card-white); 
-    border-radius: 24px; 
-    padding: 30px 20px 40px; 
-    text-align: center; 
-    box-shadow: 0 10px 30px rgba(232,213,181,.3); 
-    margin-top: 20px; 
+    background: var(--card-white); border-radius: 24px; padding: 30px 20px 40px; 
+    text-align: center; box-shadow: 0 10px 30px rgba(232,213,181,.3); margin-top: 20px; 
   }
   
-  /* 🎞️ 拍立得相册样式 */
-  .photo-wrapper { position: relative; width: 100%; max-width: 260px; margin: 0 auto 24px; }
-  
-  /* 拍立得白框与阴影 */
-  .photo {
+  /* 🎞️ 自定义拍立得相册样式 */
+  .photo-wrapper { 
+    position: relative; 
     width: 100%; 
-    aspect-ratio: 1 / 1.15; /* 长方形，下方留白 */
-    border-radius: 6px; 
-    background: #FFFFFF;
-    padding: 12px 12px 40px 12px; /* 重点：下方留白 40px */
-    box-shadow: 0 10px 25px rgba(200, 160, 80, 0.25); /* 暖色立体阴影 */
+    max-width: 260px; 
+    margin: 0 auto 24px; 
+    /* 按照你提供的图，大概是 1:1.2 的比例 */
+    aspect-ratio: 1 / 1.2; 
+  }
+  
+  /* 拍立得底图 */
+  .polaroid-frame {
     position: relative;
+    width: 100%; height: 100%;
+    /* 这里把边框图作为背景，并设置缩放铺满 */
+    background-image: url('images/frame.png'); 
+    background-size: cover;
+    background-position: center;
+    border-radius: 4px;
+    box-shadow: 0 10px 25px rgba(200, 160, 80, 0.25); /* 给整个相纸加个阴影 */
+  }
+
+  /* 图片内框容器（绝对定位，卡在拍立得白色区域） */
+  .photo-inner {
+    position: absolute;
+    top: 7%;     /* 上边距 */
+    left: 7%;    /* 左边距 */
+    width: 86%;  /* 宽度 */
+    height: 73%; /* 高度（下方留白多一些） */
+    background: var(--bg-color);
     overflow: hidden;
   }
 
+  /* 滑动相册 */
   .slider { 
     display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; 
     width: 100%; height: 100%; 
-    border-radius: 4px; 
-    background: var(--bg-color);
   }
   .slider::-webkit-scrollbar { display: none; }
   .slider img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
   
-  .error-text { 
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
-    color: var(--pink-dirty); font-size: 13px; font-weight: 700; text-align: center; width: 80%; 
-  }
+  .error-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #d9534f; font-size: 13px; font-weight: 700; text-align: center; width: 80%; }
 
   /* 底部小圆点 */
   .dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; height: 8px; }
@@ -132,9 +135,9 @@
   .hybrid-title { text-align: center; margin-bottom: 14px; font-weight: 800; font-size: 15px; color: var(--text-main); }
   
   .trait-badge { 
-    font-size: 12px; color: var(--card-white); background: var(--pink-dirty); 
-    padding: 3px 8px; border-radius: 6px; margin-left: 6px; 
-    display: inline-block; font-weight: 600; 
+    font-size: 12px; color: var(--text-sub); background: transparent;
+    border: 1px solid var(--sand-border); padding: 1px 6px; 
+    border-radius: 4px; margin-left: 6px; display: inline-block; font-weight: 500; 
   }
   
   .actions { text-align: center; margin-top: 30px; margin-bottom: 20px; }
@@ -142,7 +145,6 @@
 </head>
 <body>
 <div class="app">
-  <!-- 首页 -->
   <div class="screen active" id="screen-intro">
     <div class="intro">
       <h1>来「设计野餐」<br>捕获你的萌宠分身🐾</h1>
@@ -151,7 +153,6 @@
     </div>
   </div>
 
-  <!-- 答题页 -->
   <div class="screen" id="screen-quiz">
     <div class="quiz-header">
       <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
@@ -164,12 +165,16 @@
     </div>
   </div>
 
-  <!-- 结果页 -->
   <div class="screen" id="screen-result">
     <div class="result-card">
-      <!-- 相册区 -->
+      
+      <!-- 【修改】拍立得相框结构 -->
       <div class="photo-wrapper">
-        <div class="photo" id="photoContainer"></div>
+        <div class="polaroid-frame">
+          <div class="photo-inner" id="photoContainer">
+            <!-- 滑动图片会放在这里 -->
+          </div>
+        </div>
         <div class="dots" id="dotsContainer"></div>
       </div>
       
@@ -184,7 +189,6 @@
 </div>
 
 <script>
-// ============ 12道核心题目 ============
 const questions = [
   {
     q: "周末突然空出半天，你的第一反应是：",
@@ -195,95 +199,95 @@ const questions = [
     ]
   },
   {
-    q: "朋友突然说“设计野餐今天有活动，来吗？”：",
+    q: "这时候朋友发来消息：“设计野餐今天有活动，来吗？”：",
     options: [
-      { text: "先问清楚有谁去、是什么主题，心里盘算一下再决定去不去", scores: { "偷肥": 2, "小猪": 2 } },
-      { text: "觉得挺有意思就一口答应，去了再说，反正在家也是闲着", scores: { "奈奈": 2, "路虎": 2, "离谱": 1 } },
+      { text: "先问清楚有谁去、是什么主题，盘算一下再决定去不去", scores: { "偷肥": 2, "小猪": 2 } },
+      { text: "觉得挺有意思就一口答应，去了再说，反正闲着也是闲着", scores: { "奈奈": 2, "路虎": 2, "离谱": 1 } },
       { text: "虽然想去，但一想到社交就有点累，纠结半天还是找借口推了", scores: { "阿东": 2, "肥妹": 2 } }
     ]
   },
   {
-    q: "你的风格和审美更接近：",
+    q: "逛「设计野餐」挑香水时，你的偏好更接近：",
     options: [
-      { text: "必须要有自己的独特风格，不喜欢烂大街的东西", scores: { "离谱": 3, "米兜": 1 } },
-      { text: "舒服顺眼就行，简简单单，不需要太折腾", scores: { "七喜": 2, "偷肥": 2, "阿东": 1 } }
+      { text: "偏爱独特、小众的香气，最好绝不撞香", scores: { "离谱": 3, "米兜": 2 } },
+      { text: "只要闻起来舒服顺鼻子，简单自然就很好", scores: { "七喜": 2, "偷肥": 2, "阿东": 1 } },
+      { text: "容易被高调、外放的香气吸引，香气就是我的名片", scores: { "奈奈": 2, "bb鸡": 2, "路虎": 1 } }
     ]
   },
   {
-    q: "设计野餐要策划一场“特别活动”，你更想：",
+    q: "「设计野餐」要办一场特别活动，你更想：",
     options: [
-      { text: "主动挑大梁，负责摇人、定场地、把控全场的节奏", scores: { "离谱": 2, "bb鸡": 3 } },
-      { text: "愿意配合打下手，不过重心还是放在和大家一起吃吃喝喝上", scores: { "七喜": 2, "肥妹": 2, "偷肥": 1 } },
-      { text: "不想被安排固定任务，比起按部就班，更想按自己的节奏随性玩", scores: { "米兜": 3, "小猪": 2, "路虎": 1 } }
+      { text: "主动挑大梁，负责摇人、定场地、把控全场节奏", scores: { "离谱": 2, "bb鸡": 3 } },
+      { text: "愿意配合打下手，重心放在和大家一起吃吃喝喝上", scores: { "七喜": 2, "肥妹": 2, "偷肥": 1 } },
+      { text: "不想被安排固定任务，比起按部就班，更想随性玩", scores: { "米兜": 3, "小猪": 2, "路虎": 1 } }
     ]
   },
   {
-    q: "店里来了新朋友/新客人：",
+    q: "活动进行到一半，现场音响突然坏了，你会：",
     options: [
-      { text: "主动上前打招呼，聊得来就多聊几句，一点不怯场", scores: { "bb鸡": 3, "奈奈": 2 } },
-      { text: "先远远看着，暗中观察对方的性格，等熟了再靠近", scores: { "偷肥": 2, "小猪": 2, "阿东": 1 } },
-      { text: "自己玩自己的，不主动找事，但也不怕被搭话", scores: { "米兜": 2, "路虎": 1 } }
-    ]
-  },
-  {
-    q: "在聚会里社交电量耗尽时，你通常会：",
-    options: [
-      { text: "找个角落自己待着，或者干脆找个借口先溜", scores: { "偷肥": 3, "阿东": 2, "小猪": 1 } },
-      { text: "越玩越兴奋，甚至开始主动拉人去下半场", scores: { "路虎": 3, "奈奈": 2 } },
-      { text: "留在原地陪大家，但已经开始神游天外了", scores: { "七喜": 2, "肥妹": 2 } }
-    ]
-  },
-  {
-    q: "朋友聚会上，有人一直拿你开玩笑，你已经有点不舒服：",
-    options: [
-      { text: "当场直接怼回去，一点面子都不给留，气势不能输", scores: { "米兜": 3, "路虎": 2, "奈奈": 1 } },
-      { text: "不搭腔，直接冷脸看着他，让他自己觉得尴尬闭嘴", scores: { "小猪": 3, "阿东": 1 } },
-      { text: "虽然心里不太高兴，但为了不扫兴还是笑笑敷衍过去", scores: { "肥妹": 3, "七喜": 1 } }
-    ]
-  },
-  {
-    q: "和大家一起想做的事临时被打断，比如活动突然改流程：",
-    options: [
-      { text: "会有点生气，强烈要求按原来的计划走，我有自己的节奏", scores: { "米兜": 3, "小猪": 2 } },
-      { text: "无所谓，怎么改都行，听大家安排就行", scores: { "七喜": 3, "偷肥": 1 } },
-      { text: "有点不情愿，但为了顾全大局还是默默配合", scores: { "肥妹": 2, "bb鸡": 2 } }
-    ]
-  },
-  {
-    q: "遇到突发小状况（比如活动现场音响突然坏了）：",
-    options: [
-      { text: "觉得好离谱，直接笑出声，或者干脆上去搞怪救场", scores: { "路虎": 3, "奈奈": 2, "离谱": 1 } },
+      { text: "觉得好离谱，直接笑出声，或者上去搞怪救场", scores: { "路虎": 3, "奈奈": 2, "离谱": 1 } },
       { text: "第一时间找工作人员，或者自己上手想办法解决", scores: { "bb鸡": 3, "七喜": 1, "米兜": 1 } },
       { text: "默默退到一边，等事情解决，不想引人注目", scores: { "阿东": 2, "小猪": 2, "肥妹": 1 } }
     ]
   },
   {
-    q: "桌上只剩最后一包你最喜欢的零食：",
+    q: "大家在店里聚会聊天，有人一直拿你开玩笑，你有点不舒服：",
+    options: [
+      { text: "当场直接怼回去，一点面子都不给留", scores: { "米兜": 3, "路虎": 2, "奈奈": 1 } },
+      { text: "不搭腔，直接冷脸看着他，让他自己觉得尴尬", scores: { "小猪": 3, "阿东": 1 } },
+      { text: "心里不太高兴，但为了不扫兴还是笑笑敷衍过去", scores: { "肥妹": 3, "七喜": 1 } }
+    ]
+  },
+  {
+    q: "聚会进行到后半场，你的社交电量快要耗尽了，通常会：",
+    options: [
+      { text: "找个角落自己待着，或者干脆找借口先溜", scores: { "偷肥": 3, "阿东": 2, "小猪": 1 } },
+      { text: "越玩越兴奋，甚至开始主动拉人去下半场", scores: { "路虎": 3, "奈奈": 2 } },
+      { text: "留在原地陪大家，但已经开始神游天外了", scores: { "七喜": 2, "肥妹": 2 } }
+    ]
+  },
+  {
+    q: "大家正玩得开心，活动却突然要临时改流程：",
+    options: [
+      { text: "有点生气，强烈要求按原计划走，我有自己的节奏", scores: { "米兜": 3, "小猪": 2 } },
+      { text: "无所谓，怎么改都行，听大家安排就好", scores: { "七喜": 3, "偷肥": 1 } },
+      { text: "虽不情愿，但为了顾全大局，还是会默默配合", scores: { "肥妹": 2, "bb鸡": 2 } }
+    ]
+  },
+  {
+    q: "休息时，桌上只剩最后一包你最喜欢的零食：",
     options: [
       { text: "自己先拆开吃掉，主打一个先吃为敬", scores: { "米兜": 3, "偷肥": 2 } },
-      { text: "嘴上问谁要吃，其实自己默默盯着咽口水，等人递过来", scores: { "肥妹": 3, "路虎": 1 } },
+      { text: "嘴上问谁要吃，其实默默盯着咽口水，等人递过来", scores: { "肥妹": 3, "路虎": 1 } },
       { text: "大方拆开招呼大家一起吃，分享才更香", scores: { "七喜": 2, "奈奈": 2 } }
     ]
   },
   {
-    q: "被人夸“你今天状态真好/真漂亮”：",
+    q: "店里来了几个新客人，你的第一反应是：",
     options: [
-      { text: "自信认领并展示才艺：“哎呀，被你发现了！”", scores: { "bb鸡": 3, "奈奈": 2 } },
+      { text: "主动上前打招呼，聊得来就多聊几句，一点不怯场", scores: { "bb鸡": 3, "奈奈": 2 } },
+      { text: "先远远看着，暗中观察对方的气场，熟了再靠近", scores: { "偷肥": 2, "小猪": 2, "阿东": 1 } },
+      { text: "自己玩自己的，不主动找事，但也不怕被搭话", scores: { "米兜": 2, "路虎": 1 } }
+    ]
+  },
+  {
+    q: "别人夸你“状态真好”、“好漂亮”或者“品味真棒”时：",
+    options: [
+      { text: "自信认领并顺便展示一下：“哎呀，被你发现了！”", scores: { "bb鸡": 3, "奈奈": 2 } },
       { text: "表面云淡风轻“一般般啦”，其实尾巴早翘上天", scores: { "肥妹": 2, "米兜": 2 } },
       { text: "礼貌微笑点头，心里OS：突然夸我？有什么企图？", scores: { "小猪": 3, "阿东": 1 } }
     ]
   },
   {
-    q: "朋友群里突然热闹起来，你更像：",
+    q: "活动结束，大家准备发朋友圈或小红书，你的状态是：",
     options: [
-      { text: "很少说话，偶尔点开看看大家在聊什么，默默潜水", scores: { "阿东": 3, "偷肥": 2 } },
-      { text: "只跟认识的人聊天，如果是陌生人太多的局就只看着", scores: { "肥妹": 2, "小猪": 2 } },
-      { text: "积极参与，群里的热场子和话题不能没有我", scores: { "奈奈": 2, "路虎": 2, "bb鸡": 1 } }
+      { text: "潜水员本员，默默给所有人点赞，自己绝不主动发", scores: { "阿东": 3, "偷肥": 2 } },
+      { text: "想发，但照片必须精挑细选，文案也要好好想一想", scores: { "小猪": 2, "七喜": 2, "离谱": 1, "肥妹": 1 } },
+      { text: "懒得P图，直接发几张原图配个搞怪表情包，主打真实自在", scores: { "奈奈": 2, "路虎": 2, "bb鸡": 2 } }
     ]
   }
 ];
 
-// ============ 结果数据（10只宠物，每只5张图片） ============
 const results = {
   "偷肥": { desc: "先找零食再慢慢观察世界", traits: "低电量 · 零食脑", imgs: ["images/toufei_1.jpg", "images/toufei_2.jpg", "images/toufei_3.jpg", "images/toufei_4.jpg", "images/toufei_5.jpg"], scent: "兜里总藏着零食，有点像你的香气…<br><b>偷吃一口黄油曲奇</b><br><span class='scent-notes'>焦糖黄油 · 烤坚果</span>" },
   "肥妹": { desc: "喜欢你会让你知道", traits: "高敏型 · 直球怪", imgs: ["images/feimei_1.jpg", "images/feimei_2.jpg", "images/feimei_3.jpg", "images/feimei_4.jpg", "images/feimei_5.jpg"], scent: "让人想抱抱，凑近一点是…<br><b>刚洗完澡的宝宝香</b><br><span class='scent-notes'>婴儿皂香 · 奶香白麝香</span>" },
@@ -371,10 +375,10 @@ function getResult(answers, scores) {
   if (candidates.length === 1) {
     picked = candidates[0];
   } else {
-    const q7 = answers[6], q8 = answers[7];
+    const q6 = answers[5], q8 = answers[7];
     let p = null;
-    if (q7 === 0 || q8 === 0) p = pickFrom(candidates, ["米兜", "路虎", "奈奈"]);
-    else if (q7 === 1 || q8 === 2) p = pickFrom(candidates, ["小猪", "阿东", "肥妹"]);
+    if (q6 === 0 || q8 === 0) p = pickFrom(candidates, ["米兜", "路虎", "奈奈"]);
+    else if (q6 === 1 || q8 === 2) p = pickFrom(candidates, ["小猪", "阿东", "肥妹"]);
     if (!p) p = pickFrom(candidates, ["离谱", "bb鸡", "七喜", "偷肥", "米兜", "小猪", "路虎"]);
     picked = p || candidates[0];
   }
@@ -463,7 +467,7 @@ function showResult() {
       
       if (index === 0) {
         img.onerror = function() {
-          photoContainer.innerHTML = `<div class="error-text">图片飞走了<br>请检查图片路径</div>`;
+          photoContainer.innerHTML = `<div class="error-text">图片飞走了</div>`;
         };
       }
 
