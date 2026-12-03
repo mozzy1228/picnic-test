@@ -47,15 +47,25 @@
   .progress-text { font-size: 14px; color: var(--text-sub); text-align: right; font-weight: 600; }
   .quiz-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
   
+  /* 🌟 题干排版优化：稍微缩小字号，保证单行容纳更多字 */
   .question { 
-    font-size: 20px; font-weight: 800; line-height: 1.5; margin-bottom: 28px; 
-    color: var(--text-main); text-align: left; padding: 0 10px; letter-spacing: 0.5px;
+    font-size: 19px; 
+    font-weight: 800; 
+    line-height: 1.5; 
+    margin-bottom: 28px; 
+    color: var(--text-main); 
+    text-align: left; 
+    padding: 0 10px; 
+    letter-spacing: 0.5px;
   }
   
+  /* 🌟 选项排版优化：缩小字号，增加左右 padding，防止掉字 */
   .option {
     display: block; width: 100%; text-align: left; 
     background: var(--card-white); border: 2px solid var(--sand-border); border-radius: 16px;
-    padding: 16px 20px; font-size: 16px; font-weight: 600; line-height: 1.6; color: var(--text-main);
+    padding: 16px 18px; /* 左右留出更多空间 */
+    font-size: 15px; /* 字号改小一号，让一句话能完整放下 */
+    font-weight: 600; line-height: 1.6; color: var(--text-main);
     margin-bottom: 14px; cursor: pointer; transition: all .2s;
   }
   .option:hover { border-color: var(--btn-yellow); }
@@ -73,42 +83,23 @@
     text-align: center; box-shadow: 0 10px 30px rgba(232,213,181,.3); margin-top: 20px; 
   }
   
-  /* 🎞️ 相册区 */
-  .photo-wrapper { 
-    position: relative; 
-    width: 100%; 
-    margin: 0 auto 15px; 
-  }
+  .photo-wrapper { position: relative; width: 100%; margin: 0 auto 15px; }
   
   .slider { 
-    display: flex; 
-    overflow-x: auto; 
-    scroll-snap-type: x mandatory; 
-    -webkit-overflow-scrolling: touch; 
-    width: 100%; 
-    padding: 20px 0; 
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; 
+    width: 100%; padding: 20px 0; 
   }
   .slider::-webkit-scrollbar { display: none; }
   
   .slide-item {
-    /* 🌟 宽度占70%，左右各留15%，刚好满屏且不露边角 */
-    flex: 0 0 70%; 
-    margin: 0 15%; 
-    aspect-ratio: 1 / 1; 
-    border-radius: 16px; 
-    background: var(--card-white);
-    box-shadow: 0 0 25px rgba(200, 160, 80, 0.25); 
-    overflow: hidden;
-    scroll-snap-align: center; 
-    position: relative;
+    flex: 0 0 70%; margin: 0 15%; 
+    aspect-ratio: 1 / 1; border-radius: 16px; 
+    background: var(--card-white); box-shadow: 0 0 25px rgba(200, 160, 80, 0.25); 
+    overflow: hidden; scroll-snap-align: center; position: relative;
   }
-  
-  .slider::before, .slider::after {
-    display: none; 
-  }
+  .slider::before, .slider::after { display: none; }
 
   .slide-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  
   .error-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #d9534f; font-size: 13px; font-weight: 700; text-align: center; width: 80%; }
 
   .dots { display: flex; justify-content: center; gap: 6px; height: 8px; margin-top: 5px; }
@@ -163,7 +154,6 @@
 
   <div class="screen" id="screen-result">
     <div class="result-card">
-      
       <div class="photo-wrapper">
         <div class="slider" id="photoContainer"></div>
         <div class="dots" id="dotsContainer"></div>
@@ -180,102 +170,102 @@
 </div>
 
 <script>
-// ============ 12道连贯剧情题目 ============
+// ============ 12道极致精简排版题 ============
 const questions = [
   {
-    q: "周末突然空出半天，你的第一反应是：",
+    q: "周末突然空出半天，<br>你的第一反应是：",
     options: [
-      { text: "果断宅家充电，窝在沙发刷剧吃零食", scores: { "偷肥": 3, "阿东": 1 } },
-      { text: "一秒出门！去哪都行，只要不在家就开心", scores: { "奈奈": 3, "路虎": 1 } },
-      { text: "约一两个同频熟人，找个安静的角落待着", scores: { "七喜": 2, "bb鸡": 2 } }
+      { text: "宅家充电，窝在沙发刷剧吃零食", scores: { "偷肥": 3, "阿东": 1 } },
+      { text: "一秒出门！去哪都行，不在家就开心", scores: { "奈奈": 3, "路虎": 1 } },
+      { text: "约一两个熟人，找个安静角落待着", scores: { "七喜": 2, "bb鸡": 2 } }
     ]
   },
   {
-    q: "这时候朋友发来消息：<br>“设计野餐今天有特别活动，去海边放烟花，来吗？”",
+    q: "朋友发来消息：<br>“设计野餐今天去海边放烟花，来吗？”",
     options: [
-      { text: "先问清楚有谁去、什么主题，盘算一下再决定去不去", scores: { "偷肥": 2, "小猪": 2 } },
-      { text: "觉得有意思就一口答应，去了再说，反正闲着", scores: { "奈奈": 2, "路虎": 2, "离谱": 1 } },
-      { text: "虽然很心动，但一想到要应付社交就犯愁，纠结了半天", scores: { "阿东": 2, "肥妹": 2 } }
+      { text: "先问清有谁去、什么主题，再决定", scores: { "偷肥": 2, "小猪": 2 } },
+      { text: "觉得有意思就答应，反正闲着也是闲着", scores: { "奈奈": 2, "路虎": 2, "离谱": 1 } },
+      { text: "虽然心动，但一想到社交就犯愁纠结", scores: { "阿东": 2, "肥妹": 2 } }
     ]
   },
   {
-    q: "出门前，你习惯性地喷上了「设计野餐」的香水。<br>今天你更想用气味给自己什么状态：",
+    q: "出门前喷上「设计野餐」的香水，<br>你更想用气味给自己什么状态：",
     options: [
-      { text: "想要独特一点，最好是小众气味，自带神秘的结界感", scores: { "离谱": 3, "米兜": 2, "小猪": 1 } },
-      { text: "追求安心放松，喜欢熟悉治愈的味道，让人瞬间静下来", scores: { "七喜": 2, "偷肥": 2, "阿东": 1 } },
-      { text: "偏爱明快鲜活，想要存在感强、让人瞬间充满能量的气味", scores: { "奈奈": 2, "bb鸡": 2, "路虎": 1 } }
+      { text: "偏爱独特小众气味，自带神秘结界感", scores: { "离谱": 3, "米兜": 2, "小猪": 1 } },
+      { text: "喜欢熟悉治愈的味道，让人瞬间安心", scores: { "七喜": 2, "偷肥": 2, "阿东": 1 } },
+      { text: "偏爱明快鲜活，想要充满能量的气味", scores: { "奈奈": 2, "bb鸡": 2, "路虎": 1 } }
     ]
   },
   {
-    q: "到了海边，面对这场放烟花的特别活动，你更想：",
+    q: "到了海边要放烟花，<br>面对特别活动你更想：",
     options: [
-      { text: "主动挑大梁，负责摇人、规划路线、把控节奏", scores: { "离谱": 2, "bb鸡": 3 } },
-      { text: "愿意配合打下手，重心放在和大家吃喝上", scores: { "七喜": 2, "肥妹": 2, "偷肥": 1 } },
-      { text: "不想被安排固定任务，更想按自己节奏随性玩", scores: { "米兜": 3, "小猪": 2, "路虎": 1 } }
+      { text: "主动挑大梁，负责摇人、定场地、控场", scores: { "离谱": 2, "bb鸡": 3 } },
+      { text: "配合打下手，重心放在吃喝和气氛上", scores: { "七喜": 2, "肥妹": 2, "偷肥": 1 } },
+      { text: "不想被安排任务，按自己节奏随性玩", scores: { "米兜": 3, "小猪": 2, "路虎": 1 } }
     ]
   },
   {
-    q: "烟花还没开始，旁边来了很多不认识的新朋友，<br>你的第一反应是：",
+    q: "旁边来了很多不认识的新朋友，<br>你的第一反应是：",
     options: [
-      { text: "主动上前打招呼，聊得来就多聊几句，一点不怯场", scores: { "bb鸡": 3, "奈奈": 2 } },
-      { text: "先远远看着，暗中观察对方气场，熟了再靠近", scores: { "偷肥": 2, "小猪": 2, "阿东": 1 } },
-      { text: "自己玩自己的，不太会主动破冰，但也会礼貌回应", scores: { "米兜": 2, "路虎": 1 } }
+      { text: "主动上前打招呼，聊得来就多聊几句", scores: { "bb鸡": 3, "奈奈": 2 } },
+      { text: "先远远暗中观察，气场对了再靠近", scores: { "偷肥": 2, "小猪": 2, "阿东": 1 } },
+      { text: "自己玩自己的，不主动破冰但会回应", scores: { "米兜": 2, "路虎": 1 } }
     ]
   },
   {
-    q: "活动正热闹时，现场突然出了个小状况，<br>你的第一反应是：",
+    q: "活动正热闹时现场出了点状况，<br>你的第一反应是：",
     options: [
-      { text: "觉得挺逗的，干脆上去搞怪救场，活跃气氛", scores: { "路虎": 3, "奈奈": 2, "离谱": 1 } },
-      { text: "第一时间帮忙找工作人员，或者自己上手解决", scores: { "bb鸡": 3, "七喜": 1, "米兜": 1 } },
+      { text: "觉得挺逗，干脆上去搞怪救场", scores: { "路虎": 3, "奈奈": 2, "离谱": 1 } },
+      { text: "第一时间帮忙找人，或自己上手解决", scores: { "bb鸡": 3, "七喜": 1, "米兜": 1 } },
       { text: "默默退到一边等解决，不想引人注目", scores: { "阿东": 2, "小猪": 2, "肥妹": 1 } }
     ]
   },
   {
-    q: "因为突发情况，大家临时决定改变计划，比如换去附近的室内唱歌，此时你会：",
+    q: "突发情况让大家临时去室内唱歌，<br>此时你会：",
     options: [
-      { text: "尽力想办法解决状况，争取能继续放烟花，做我想做的事", scores: { "米兜": 3, "小猪": 2 } },
-      { text: "无所谓，怎么改都行，听大家安排就好", scores: { "七喜": 3, "偷肥": 1 } },
-      { text: "虽不情愿，但为了顾全大局，还是会默默配合", scores: { "肥妹": 2, "bb鸡": 2 } }
+      { text: "尽力解决状况，争取继续放烟花", scores: { "米兜": 3, "小猪": 2 } },
+      { text: "无所谓，怎么改都行，听大家安排", scores: { "七喜": 3, "偷肥": 1 } },
+      { text: "虽不情愿，但为了顾全大局默默配合", scores: { "肥妹": 2, "bb鸡": 2 } }
     ]
   },
   {
-    q: "换了场地后，有人一直拿你开玩笑，你已经有点不舒服：",
+    q: "换了场地后，有人一直拿你开玩笑，<br>你有点不舒服：",
     options: [
-      { text: "当场直接怼回去，一点面子都不给留", scores: { "米兜": 3, "路虎": 2, "奈奈": 1 } },
-      { text: "不搭腔，直接冷脸看着他，让他知难而退", scores: { "小猪": 3, "阿东": 1 } },
+      { text: "当场直接怼回去，一点面子都不留", scores: { "米兜": 3, "路虎": 2, "奈奈": 1 } },
+      { text: "不搭腔，冷脸看着他让他知难而退", scores: { "小猪": 3, "阿东": 1 } },
       { text: "心里不太高兴，但为了不扫兴还是笑笑", scores: { "肥妹": 3, "七喜": 1 } }
     ]
   },
   {
-    q: "就在这时，有个人过来搭话，很自然地夸了你一句“你今天真可爱/很有趣”，你会：",
+    q: "有人过来搭话夸你：<br>“你今天真可爱/很有趣”，你会：",
     options: [
-      { text: "自信认领并顺便展示：“哎呀，被你发现了！”", scores: { "bb鸡": 3, "奈奈": 2 } },
-      { text: "表面云淡风轻“一般般啦”，其实尾巴早翘上天了", scores: { "肥妹": 2, "米兜": 2 } },
-      { text: "礼貌微笑点头，心里OS：他有什么企图？", scores: { "小猪": 3, "阿东": 1 } }
+      { text: "自信认领：“哎呀，被你发现了！”", scores: { "bb鸡": 3, "奈奈": 2 } },
+      { text: "表面云淡风轻，其实尾巴早翘上天", scores: { "肥妹": 2, "米兜": 2 } },
+      { text: "礼貌微笑点头，心里OS：有何企图？", scores: { "小猪": 3, "阿东": 1 } }
     ]
   },
   {
-    q: "聚会进行到后半场，你的社交电量快耗尽了，通常会：",
+    q: "聚会后半场，社交电量快耗尽，<br>你通常会：",
     options: [
-      { text: "直接找个借口开溜，回家自己待着充电", scores: { "偷肥": 3, "阿东": 2, "小猪": 1 } },
-      { text: "越玩越兴奋，甚至开始主动拉人去吃宵夜", scores: { "路虎": 3, "奈奈": 2 } },
-      { text: "留在原地陪大家，但已经开始神游天外了", scores: { "七喜": 2, "肥妹": 2 } }
+      { text: "直接找借口开溜，回家自己待着充电", scores: { "偷肥": 3, "阿东": 2, "小猪": 1 } },
+      { text: "越玩越兴奋，主动拉人去吃宵夜", scores: { "路虎": 3, "奈奈": 2 } },
+      { text: "留在原地陪大家，但已开始神游天外", scores: { "七喜": 2, "肥妹": 2 } }
     ]
   },
   {
-    q: "躲在角落休息时，桌上只剩一包你最喜欢的零食：",
+    q: "休息时，桌上只剩一包喜欢的零食：",
     options: [
       { text: "自己先拆开吃掉，主打一个先吃为敬", scores: { "米兜": 3, "偷肥": 2 } },
-      { text: "嘴上问谁要吃，其实咽着口水等人递过来", scores: { "肥妹": 3, "路虎": 1 } },
-      { text: "大方拆开招呼大家一起吃，分享才更香", scores: { "七喜": 2, "奈奈": 2 } }
+      { text: "嘴上问谁要吃，其实咽着口水等人喂", scores: { "肥妹": 3, "路虎": 1 } },
+      { text: "大方拆开招呼大家一起吃，分享更香", scores: { "七喜": 2, "奈奈": 2 } }
     ]
   },
   {
-    q: "特别活动终于结束，准备发朋友圈了，<br>你的状态是：",
+    q: "特别活动结束准备发朋友圈了，<br>你的状态是：",
     options: [
-      { text: "潜水员本员，默默给所有人点赞，自己不发", scores: { "阿东": 3, "偷肥": 2 } },
-      { text: "想发，但照片必须精挑细选，文案要好好想", scores: { "小猪": 2, "七喜": 2, "离谱": 1, "肥妹": 1 } },
-      { text: "懒得P图，直接发原图配表情包，主打真实", scores: { "奈奈": 2, "路虎": 2, "bb鸡": 2 } }
+      { text: "潜水员本员，默默点赞自己不发", scores: { "阿东": 3, "偷肥": 2 } },
+      { text: "想发，但照片要精挑细选，文案想半天", scores: { "小猪": 2, "七喜": 2, "离谱": 1, "肥妹": 1 } },
+      { text: "懒得P图，直接发原图配表情包", scores: { "奈奈": 2, "路虎": 2, "bb鸡": 2 } }
     ]
   }
 ];
@@ -441,7 +431,6 @@ function showResult() {
   }
   hybridContainer.innerHTML = hybridText;
 
-  // ====== 渲染滑动卡片相册 ======
   const photoContainer = document.getElementById("photoContainer");
   const dotsContainer = document.getElementById("dotsContainer");
   
