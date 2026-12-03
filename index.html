@@ -47,25 +47,15 @@
   .progress-text { font-size: 14px; color: var(--text-sub); text-align: right; font-weight: 600; }
   .quiz-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
   
-  /* 🌟 题干排版优化：稍微缩小字号，保证单行容纳更多字 */
   .question { 
-    font-size: 19px; 
-    font-weight: 800; 
-    line-height: 1.5; 
-    margin-bottom: 28px; 
-    color: var(--text-main); 
-    text-align: left; 
-    padding: 0 10px; 
-    letter-spacing: 0.5px;
+    font-size: 19px; font-weight: 800; line-height: 1.5; margin-bottom: 28px; 
+    color: var(--text-main); text-align: left; padding: 0 10px; letter-spacing: 0.5px;
   }
   
-  /* 🌟 选项排版优化：缩小字号，增加左右 padding，防止掉字 */
   .option {
     display: block; width: 100%; text-align: left; 
     background: var(--card-white); border: 2px solid var(--sand-border); border-radius: 16px;
-    padding: 16px 18px; /* 左右留出更多空间 */
-    font-size: 15px; /* 字号改小一号，让一句话能完整放下 */
-    font-weight: 600; line-height: 1.6; color: var(--text-main);
+    padding: 16px 18px; font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--text-main);
     margin-bottom: 14px; cursor: pointer; transition: all .2s;
   }
   .option:hover { border-color: var(--btn-yellow); }
@@ -170,38 +160,38 @@
 </div>
 
 <script>
-// ============ 12道极致精简排版题 ============
+// ============ 全新权重优化版（削弱七喜/米兜，加强离谱） ============
 const questions = [
   {
     q: "周末突然空出半天，<br>你的第一反应是：",
     options: [
       { text: "宅家充电，窝在沙发刷剧吃零食", scores: { "偷肥": 3, "阿东": 1 } },
       { text: "一秒出门！去哪都行，不在家就开心", scores: { "奈奈": 3, "路虎": 1 } },
-      { text: "约一两个熟人，找个安静角落待着", scores: { "七喜": 2, "bb鸡": 2 } }
+      { text: "约一两个熟人，找个安静角落待着", scores: { "七喜": 1, "bb鸡": 2 } }
     ]
   },
   {
     q: "朋友发来消息：<br>“设计野餐今天去海边放烟花，来吗？”",
     options: [
       { text: "先问清有谁去、什么主题，再决定", scores: { "偷肥": 2, "小猪": 2 } },
-      { text: "觉得有意思就答应，反正闲着也是闲着", scores: { "奈奈": 2, "路虎": 2, "离谱": 1 } },
+      { text: "觉得有意思就答应，反正闲着也是闲着", scores: { "路虎": 3, "奈奈": 2, "离谱": 1 } },
       { text: "虽然心动，但一想到社交就犯愁纠结", scores: { "阿东": 2, "肥妹": 2 } }
     ]
   },
   {
     q: "出门前喷上「设计野餐」的香水，<br>你更想用气味给自己什么状态：",
     options: [
-      { text: "偏爱独特小众气味，自带神秘结界感", scores: { "离谱": 3, "米兜": 2, "小猪": 1 } },
-      { text: "喜欢熟悉治愈的味道，让人瞬间安心", scores: { "七喜": 2, "偷肥": 2, "阿东": 1 } },
+      { text: "偏爱独特小众气味，自带神秘结界感", scores: { "离谱": 4, "米兜": 1, "小猪": 1 } },
+      { text: "喜欢熟悉治愈的味道，让人瞬间安心", scores: { "七喜": 1, "偷肥": 2, "阿东": 1 } },
       { text: "偏爱明快鲜活，想要充满能量的气味", scores: { "奈奈": 2, "bb鸡": 2, "路虎": 1 } }
     ]
   },
   {
     q: "到了海边要放烟花，<br>面对特别活动你更想：",
     options: [
-      { text: "主动挑大梁，负责摇人、定场地、控场", scores: { "离谱": 2, "bb鸡": 3 } },
-      { text: "配合打下手，重心放在吃喝和气氛上", scores: { "七喜": 2, "肥妹": 2, "偷肥": 1 } },
-      { text: "不想被安排任务，按自己节奏随性玩", scores: { "米兜": 3, "小猪": 2, "路虎": 1 } }
+      { text: "主动挑大梁，负责摇人、定场地、控场", scores: { "离谱": 3, "bb鸡": 3 } },
+      { text: "配合打下手，重心放在吃喝和气氛上", scores: { "七喜": 1, "肥妹": 2, "偷肥": 1 } },
+      { text: "不想被安排任务，按自己节奏随性玩", scores: { "米兜": 2, "小猪": 2, "路虎": 1 } }
     ]
   },
   {
@@ -209,13 +199,13 @@ const questions = [
     options: [
       { text: "主动上前打招呼，聊得来就多聊几句", scores: { "bb鸡": 3, "奈奈": 2 } },
       { text: "先远远暗中观察，气场对了再靠近", scores: { "偷肥": 2, "小猪": 2, "阿东": 1 } },
-      { text: "自己玩自己的，不主动破冰但会回应", scores: { "米兜": 2, "路虎": 1 } }
+      { text: "自己玩自己的，不主动破冰但会回应", scores: { "米兜": 1, "路虎": 1 } }
     ]
   },
   {
     q: "活动正热闹时现场出了点状况，<br>你的第一反应是：",
     options: [
-      { text: "觉得挺逗，干脆上去搞怪救场", scores: { "路虎": 3, "奈奈": 2, "离谱": 1 } },
+      { text: "觉得挺逗，干脆上去搞怪救场", scores: { "路虎": 3, "奈奈": 2, "离谱": 3 } }, // 离谱加3分
       { text: "第一时间帮忙找人，或自己上手解决", scores: { "bb鸡": 3, "七喜": 1, "米兜": 1 } },
       { text: "默默退到一边等解决，不想引人注目", scores: { "阿东": 2, "小猪": 2, "肥妹": 1 } }
     ]
@@ -223,7 +213,7 @@ const questions = [
   {
     q: "突发情况让大家临时去室内唱歌，<br>此时你会：",
     options: [
-      { text: "尽力解决状况，争取继续放烟花", scores: { "米兜": 3, "小猪": 2 } },
+      { text: "尽力解决状况，争取继续放烟花", scores: { "米兜": 2, "小猪": 2, "离谱": 2 } }, // 离谱加2分
       { text: "无所谓，怎么改都行，听大家安排", scores: { "七喜": 3, "偷肥": 1 } },
       { text: "虽不情愿，但为了顾全大局默默配合", scores: { "肥妹": 2, "bb鸡": 2 } }
     ]
@@ -231,7 +221,7 @@ const questions = [
   {
     q: "换了场地后，有人一直拿你开玩笑，<br>你有点不舒服：",
     options: [
-      { text: "当场直接怼回去，一点面子都不留", scores: { "米兜": 3, "路虎": 2, "奈奈": 1 } },
+      { text: "当场直接怼回去，一点面子都不留", scores: { "米兜": 2, "路虎": 2, "奈奈": 1 } }, // 米兜降为2
       { text: "不搭腔，冷脸看着他让他知难而退", scores: { "小猪": 3, "阿东": 1 } },
       { text: "心里不太高兴，但为了不扫兴还是笑笑", scores: { "肥妹": 3, "七喜": 1 } }
     ]
@@ -239,8 +229,8 @@ const questions = [
   {
     q: "有人过来搭话夸你：<br>“你今天真可爱/很有趣”，你会：",
     options: [
-      { text: "自信认领：“哎呀，被你发现了！”", scores: { "bb鸡": 3, "奈奈": 2 } },
-      { text: "表面云淡风轻，其实尾巴早翘上天", scores: { "肥妹": 2, "米兜": 2 } },
+      { text: "自信认领：“哎呀，被你发现了！”", scores: { "bb鸡": 3, "奈奈": 2, "离谱": 1 } }, // 离谱加1分
+      { text: "表面云淡风轻，其实尾巴早翘上天", scores: { "肥妹": 2, "米兜": 1 } }, // 米兜降为1
       { text: "礼貌微笑点头，心里OS：有何企图？", scores: { "小猪": 3, "阿东": 1 } }
     ]
   },
@@ -249,22 +239,22 @@ const questions = [
     options: [
       { text: "直接找借口开溜，回家自己待着充电", scores: { "偷肥": 3, "阿东": 2, "小猪": 1 } },
       { text: "越玩越兴奋，主动拉人去吃宵夜", scores: { "路虎": 3, "奈奈": 2 } },
-      { text: "留在原地陪大家，但已开始神游天外", scores: { "七喜": 2, "肥妹": 2 } }
+      { text: "留在原地陪大家，但已开始神游天外", scores: { "七喜": 1, "肥妹": 2 } } // 七喜降为1
     ]
   },
   {
     q: "休息时，桌上只剩一包喜欢的零食：",
     options: [
-      { text: "自己先拆开吃掉，主打一个先吃为敬", scores: { "米兜": 3, "偷肥": 2 } },
+      { text: "自己先拆开吃掉，主打一个先吃为敬", scores: { "米兜": 2, "偷肥": 2 } }, // 米兜降为2
       { text: "嘴上问谁要吃，其实咽着口水等人喂", scores: { "肥妹": 3, "路虎": 1 } },
-      { text: "大方拆开招呼大家一起吃，分享更香", scores: { "七喜": 2, "奈奈": 2 } }
+      { text: "大方拆开招呼大家一起吃，分享更香", scores: { "七喜": 1, "奈奈": 2, "离谱": 2 } } // 离谱加2分，七喜降为1
     ]
   },
   {
     q: "特别活动结束准备发朋友圈了，<br>你的状态是：",
     options: [
       { text: "潜水员本员，默默点赞自己不发", scores: { "阿东": 3, "偷肥": 2 } },
-      { text: "想发，但照片要精挑细选，文案想半天", scores: { "小猪": 2, "七喜": 2, "离谱": 1, "肥妹": 1 } },
+      { text: "想发，但照片要精挑细选，文案想半天", scores: { "小猪": 2, "七喜": 1, "离谱": 3, "肥妹": 1 } }, // 离谱加3分，七喜降为1
       { text: "懒得P图，直接发原图配表情包", scores: { "奈奈": 2, "路虎": 2, "bb鸡": 2 } }
     ]
   }
@@ -360,7 +350,7 @@ function getResult(answers, scores) {
   } else {
     const q6 = answers[5], q8 = answers[7];
     let p = null;
-    if (q6 === 0 || q8 === 0) p = pickFrom(candidates, ["米兜", "路虎", "奈奈"]);
+    if (q6 === 0 || q8 === 0) p = pickFrom(candidates, ["路虎", "奈奈", "米兜"]);
     else if (q6 === 1 || q8 === 2) p = pickFrom(candidates, ["小猪", "阿东", "肥妹"]);
     if (!p) p = pickFrom(candidates, ["离谱", "bb鸡", "七喜", "偷肥", "米兜", "小猪", "路虎"]);
     picked = p || candidates[0];
