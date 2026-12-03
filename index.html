@@ -47,12 +47,12 @@
   .progress-text { font-size: 14px; color: var(--text-sub); text-align: right; font-weight: 600; }
   .quiz-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
   
-  .question { font-size: 22px; font-weight: 800; line-height: 1.5; margin-bottom: 32px; color: var(--text-main); text-align: center; }
+  .question { font-size: 20px; font-weight: 800; line-height: 1.5; margin-bottom: 32px; color: var(--text-main); text-align: center; }
   
   .option {
     display: block; width: 100%; text-align: left; 
     background: var(--card-white); border: 2px solid var(--sand-border); border-radius: 16px;
-    padding: 18px 20px; font-size: 16px; font-weight: 600; line-height: 1.6; color: var(--text-main);
+    padding: 16px 20px; font-size: 16px; font-weight: 600; line-height: 1.6; color: var(--text-main);
     margin-bottom: 14px; cursor: pointer; transition: all .2s;
   }
   .option:hover { border-color: var(--btn-yellow); }
@@ -70,51 +70,50 @@
     text-align: center; box-shadow: 0 10px 30px rgba(232,213,181,.3); margin-top: 20px; 
   }
   
-  /* 🎞️ 自定义拍立得相册样式 */
+  /* 🎞️ 高级卡片式滑动相册 */
   .photo-wrapper { 
     position: relative; 
     width: 100%; 
-    max-width: 260px; 
-    margin: 0 auto 24px; 
-    /* 按照你提供的图，大概是 1:1.2 的比例 */
-    aspect-ratio: 1 / 1.2; 
+    /* 撑满屏幕，让左右有滑动露出的效果 */
+    margin: 0 auto 20px; 
   }
   
-  /* 拍立得底图 */
-  .polaroid-frame {
-    position: relative;
-    width: 100%; height: 100%;
-    /* 这里把边框图作为背景，并设置缩放铺满 */
-    background-image: url('images/frame.png'); 
-    background-size: cover;
-    background-position: center;
-    border-radius: 4px;
-    box-shadow: 0 10px 25px rgba(200, 160, 80, 0.25); /* 给整个相纸加个阴影 */
-  }
-
-  /* 图片内框容器（绝对定位，卡在拍立得白色区域） */
-  .photo-inner {
-    position: absolute;
-    top: 7%;     /* 上边距 */
-    left: 7%;    /* 左边距 */
-    width: 86%;  /* 宽度 */
-    height: 73%; /* 高度（下方留白多一些） */
-    background: var(--bg-color);
-    overflow: hidden;
-  }
-
-  /* 滑动相册 */
+  /* 滑动容器 */
   .slider { 
-    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; 
-    width: 100%; height: 100%; 
+    display: flex; 
+    overflow-x: auto; 
+    scroll-snap-type: x mandatory; 
+    -webkit-overflow-scrolling: touch; 
+    width: 100%; 
+    padding: 10px 0; /* 上下留点空间给阴影 */
+    gap: 15px; /* 照片之间的间距 */
   }
   .slider::-webkit-scrollbar { display: none; }
-  .slider img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+  
+  /* 每一张正方形的卡片 */
+  .slide-item {
+    flex: 0 0 85%; /* 宽度占屏幕85%，两边露出下一张的边缘 */
+    aspect-ratio: 1 / 1; /* 正方形 */
+    border-radius: 16px; /* 圆角 */
+    background: var(--card-white);
+    box-shadow: 0 8px 20px rgba(200, 160, 80, 0.25); /* 暖色阴影 */
+    overflow: hidden;
+    scroll-snap-align: center; /* 滑动时居中 */
+    position: relative;
+  }
+  
+  /* 让第一张和最后一张居中的留白补齐 */
+  .slider::before, .slider::after {
+    content: '';
+    flex: 0 0 7.5%; /* (100 - 85) / 2 */
+  }
+
+  .slide-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
   
   .error-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #d9534f; font-size: 13px; font-weight: 700; text-align: center; width: 80%; }
 
   /* 底部小圆点 */
-  .dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; height: 8px; }
+  .dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; height: 8px; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sand-border); transition: all 0.3s; }
   .dot.active { background: var(--btn-yellow); width: 18px; border-radius: 4px; }
 
@@ -168,13 +167,9 @@
   <div class="screen" id="screen-result">
     <div class="result-card">
       
-      <!-- 【修改】拍立得相框结构 -->
+      <!-- 卡片式滑动相册 -->
       <div class="photo-wrapper">
-        <div class="polaroid-frame">
-          <div class="photo-inner" id="photoContainer">
-            <!-- 滑动图片会放在这里 -->
-          </div>
-        </div>
+        <div class="slider" id="photoContainer"></div>
         <div class="dots" id="dotsContainer"></div>
       </div>
       
@@ -189,57 +184,58 @@
 </div>
 
 <script>
+// ============ 12道修正换行与字数的题目 ============
 const questions = [
   {
     q: "周末突然空出半天，你的第一反应是：",
     options: [
-      { text: "果断宅家充电，窝在沙发上刷剧，顺便找点零食吃", scores: { "偷肥": 3, "阿东": 1 } },
-      { text: "一秒出门！去哪都行，只要不在家待着就开心", scores: { "奈奈": 3, "路虎": 1 } },
-      { text: "约一两个同频熟人，找个安静的咖啡店或者角落待着", scores: { "七喜": 2, "bb鸡": 2 } }
+      { text: "果断宅家充电，窝在沙发刷剧吃零食", scores: { "偷肥": 3, "阿东": 1 } },
+      { text: "一秒出门！去哪都行，只要不在家就开心", scores: { "奈奈": 3, "路虎": 1 } },
+      { text: "约一两个同频熟人，找个安静的角落待着", scores: { "七喜": 2, "bb鸡": 2 } }
     ]
   },
   {
-    q: "这时候朋友发来消息：“设计野餐今天有活动，来吗？”：",
+    q: "这时朋友发来消息：<br>“设计野餐今天有活动，来吗？”",
     options: [
-      { text: "先问清楚有谁去、是什么主题，盘算一下再决定去不去", scores: { "偷肥": 2, "小猪": 2 } },
-      { text: "觉得挺有意思就一口答应，去了再说，反正闲着也是闲着", scores: { "奈奈": 2, "路虎": 2, "离谱": 1 } },
-      { text: "虽然想去，但一想到社交就有点累，纠结半天还是找借口推了", scores: { "阿东": 2, "肥妹": 2 } }
+      { text: "先问清楚有谁去、什么主题，再决定去不去", scores: { "偷肥": 2, "小猪": 2 } },
+      { text: "觉得有意思就一口答应，去了再说，反正闲着", scores: { "奈奈": 2, "路虎": 2, "离谱": 1 } },
+      { text: "想去但一想到社交就累，纠结半天还是推了", scores: { "阿东": 2, "肥妹": 2 } }
     ]
   },
   {
-    q: "逛「设计野餐」挑香水时，你的偏好更接近：",
+    q: "逛「设计野餐」挑香水时，你的偏好是：",
     options: [
-      { text: "偏爱独特、小众的香气，最好绝不撞香", scores: { "离谱": 3, "米兜": 2 } },
+      { text: "偏爱独特小众的香气，最好绝不撞香", scores: { "离谱": 3, "米兜": 2 } },
       { text: "只要闻起来舒服顺鼻子，简单自然就很好", scores: { "七喜": 2, "偷肥": 2, "阿东": 1 } },
-      { text: "容易被高调、外放的香气吸引，香气就是我的名片", scores: { "奈奈": 2, "bb鸡": 2, "路虎": 1 } }
+      { text: "容易被高调外放的香气吸引，香气是名片", scores: { "奈奈": 2, "bb鸡": 2, "路虎": 1 } }
     ]
   },
   {
     q: "「设计野餐」要办一场特别活动，你更想：",
     options: [
-      { text: "主动挑大梁，负责摇人、定场地、把控全场节奏", scores: { "离谱": 2, "bb鸡": 3 } },
-      { text: "愿意配合打下手，重心放在和大家一起吃吃喝喝上", scores: { "七喜": 2, "肥妹": 2, "偷肥": 1 } },
-      { text: "不想被安排固定任务，比起按部就班，更想随性玩", scores: { "米兜": 3, "小猪": 2, "路虎": 1 } }
+      { text: "主动挑大梁，负责摇人、定场地、把控节奏", scores: { "离谱": 2, "bb鸡": 3 } },
+      { text: "愿意配合打下手，重心放在和大家吃喝上", scores: { "七喜": 2, "肥妹": 2, "偷肥": 1 } },
+      { text: "不想被安排固定任务，更想按自己节奏随性玩", scores: { "米兜": 3, "小猪": 2, "路虎": 1 } }
     ]
   },
   {
     q: "活动进行到一半，现场音响突然坏了，你会：",
     options: [
       { text: "觉得好离谱，直接笑出声，或者上去搞怪救场", scores: { "路虎": 3, "奈奈": 2, "离谱": 1 } },
-      { text: "第一时间找工作人员，或者自己上手想办法解决", scores: { "bb鸡": 3, "七喜": 1, "米兜": 1 } },
+      { text: "第一时间找工作人员，或者自己上手解决", scores: { "bb鸡": 3, "七喜": 1, "米兜": 1 } },
       { text: "默默退到一边，等事情解决，不想引人注目", scores: { "阿东": 2, "小猪": 2, "肥妹": 1 } }
     ]
   },
   {
-    q: "大家在店里聚会聊天，有人一直拿你开玩笑，你有点不舒服：",
+    q: "大家在店里聊天，有人一直拿你开玩笑，你有点不舒服：",
     options: [
       { text: "当场直接怼回去，一点面子都不给留", scores: { "米兜": 3, "路虎": 2, "奈奈": 1 } },
-      { text: "不搭腔，直接冷脸看着他，让他自己觉得尴尬", scores: { "小猪": 3, "阿东": 1 } },
-      { text: "心里不太高兴，但为了不扫兴还是笑笑敷衍过去", scores: { "肥妹": 3, "七喜": 1 } }
+      { text: "不搭腔，直接冷脸看着他，让他觉得尴尬", scores: { "小猪": 3, "阿东": 1 } },
+      { text: "心里不太高兴，但为了不扫兴还是笑笑敷衍", scores: { "肥妹": 3, "七喜": 1 } }
     ]
   },
   {
-    q: "聚会进行到后半场，你的社交电量快要耗尽了，通常会：",
+    q: "聚会进行到后半场，你的社交电量快耗尽了，通常会：",
     options: [
       { text: "找个角落自己待着，或者干脆找借口先溜", scores: { "偷肥": 3, "阿东": 2, "小猪": 1 } },
       { text: "越玩越兴奋，甚至开始主动拉人去下半场", scores: { "路虎": 3, "奈奈": 2 } },
@@ -249,7 +245,7 @@ const questions = [
   {
     q: "大家正玩得开心，活动却突然要临时改流程：",
     options: [
-      { text: "有点生气，强烈要求按原计划走，我有自己的节奏", scores: { "米兜": 3, "小猪": 2 } },
+      { text: "有点生气，强烈要求按原计划走，我有自己节奏", scores: { "米兜": 3, "小猪": 2 } },
       { text: "无所谓，怎么改都行，听大家安排就好", scores: { "七喜": 3, "偷肥": 1 } },
       { text: "虽不情愿，但为了顾全大局，还是会默默配合", scores: { "肥妹": 2, "bb鸡": 2 } }
     ]
@@ -258,22 +254,22 @@ const questions = [
     q: "休息时，桌上只剩最后一包你最喜欢的零食：",
     options: [
       { text: "自己先拆开吃掉，主打一个先吃为敬", scores: { "米兜": 3, "偷肥": 2 } },
-      { text: "嘴上问谁要吃，其实默默盯着咽口水，等人递过来", scores: { "肥妹": 3, "路虎": 1 } },
+      { text: "嘴上问谁要吃，其实默默盯着咽口水等递过来", scores: { "肥妹": 3, "路虎": 1 } },
       { text: "大方拆开招呼大家一起吃，分享才更香", scores: { "七喜": 2, "奈奈": 2 } }
     ]
   },
   {
     q: "店里来了几个新客人，你的第一反应是：",
     options: [
-      { text: "主动上前打招呼，聊得来就多聊几句，一点不怯场", scores: { "bb鸡": 3, "奈奈": 2 } },
-      { text: "先远远看着，暗中观察对方的气场，熟了再靠近", scores: { "偷肥": 2, "小猪": 2, "阿东": 1 } },
+      { text: "主动上前打招呼，聊得来就多聊几句，不怯场", scores: { "bb鸡": 3, "奈奈": 2 } },
+      { text: "先远远看着，暗中观察对方气场，熟了再靠近", scores: { "偷肥": 2, "小猪": 2, "阿东": 1 } },
       { text: "自己玩自己的，不主动找事，但也不怕被搭话", scores: { "米兜": 2, "路虎": 1 } }
     ]
   },
   {
-    q: "别人夸你“状态真好”、“好漂亮”或者“品味真棒”时：",
+    q: "别人夸你“状态真好”、“好漂亮”或“品味真棒”时：",
     options: [
-      { text: "自信认领并顺便展示一下：“哎呀，被你发现了！”", scores: { "bb鸡": 3, "奈奈": 2 } },
+      { text: "自信认领并顺便展示：“哎呀，被你发现了！”", scores: { "bb鸡": 3, "奈奈": 2 } },
       { text: "表面云淡风轻“一般般啦”，其实尾巴早翘上天", scores: { "肥妹": 2, "米兜": 2 } },
       { text: "礼貌微笑点头，心里OS：突然夸我？有什么企图？", scores: { "小猪": 3, "阿东": 1 } }
     ]
@@ -281,9 +277,9 @@ const questions = [
   {
     q: "活动结束，大家准备发朋友圈或小红书，你的状态是：",
     options: [
-      { text: "潜水员本员，默默给所有人点赞，自己绝不主动发", scores: { "阿东": 3, "偷肥": 2 } },
-      { text: "想发，但照片必须精挑细选，文案也要好好想一想", scores: { "小猪": 2, "七喜": 2, "离谱": 1, "肥妹": 1 } },
-      { text: "懒得P图，直接发几张原图配个搞怪表情包，主打真实自在", scores: { "奈奈": 2, "路虎": 2, "bb鸡": 2 } }
+      { text: "潜水员本员，默默给所有人点赞，自己绝不发", scores: { "阿东": 3, "偷肥": 2 } },
+      { text: "想发，但照片必须精挑细选，文案也要好好想", scores: { "小猪": 2, "七喜": 2, "离谱": 1, "肥妹": 1 } },
+      { text: "懒得P图，直接发原图配搞怪表情包，主打真实", scores: { "奈奈": 2, "路虎": 2, "bb鸡": 2 } }
     ]
   }
 ];
@@ -320,7 +316,9 @@ function renderQuestion() {
   if (!q) return;
   document.getElementById("progressInner").style.width = (current / questions.length * 100) + "%";
   document.getElementById("progressText").textContent = "第 " + (current + 1) + " / " + questions.length + " 题";
-  document.getElementById("questionText").textContent = q.q;
+  
+  // 使用 innerHTML 以支持题目里的 <br> 换行
+  document.getElementById("questionText").innerHTML = q.q;
   
   document.getElementById("btnPrev").style.display = current === 0 ? "none" : "inline-block";
   
@@ -448,7 +446,7 @@ function showResult() {
   }
   hybridContainer.innerHTML = hybridText;
 
-  // ====== 渲染拍立得滑动相册 ======
+  // ====== 渲染滑动卡片相册 ======
   const photoContainer = document.getElementById("photoContainer");
   const dotsContainer = document.getElementById("dotsContainer");
   
@@ -456,36 +454,41 @@ function showResult() {
   dotsContainer.innerHTML = ''; 
 
   if (data.imgs && data.imgs.length > 0) {
-    const slider = document.createElement("div");
-    slider.className = "slider";
-    slider.id = "sliderContainer";
-
     data.imgs.forEach((src, index) => {
+      // 1. 创建卡片容器
+      const card = document.createElement("div");
+      card.className = "slide-item";
+
+      // 2. 创建图片
       const img = document.createElement("img");
       img.src = src;
       img.alt = resData.main;
       
       if (index === 0) {
         img.onerror = function() {
-          photoContainer.innerHTML = `<div class="error-text">图片飞走了</div>`;
+          card.innerHTML = `<div class="error-text">图片飞走了<br>请检查路径</div>`;
         };
       }
+      
+      card.appendChild(img);
+      photoContainer.appendChild(card);
 
+      // 3. 创建对应的小圆点
       const dot = document.createElement("div");
       dot.className = "dot" + (index === 0 ? " active" : "");
-      
-      slider.appendChild(img);
       dotsContainer.appendChild(dot);
     });
 
-    photoContainer.appendChild(slider);
-
+    // 监听滑动事件，更新小圆点
     if (data.imgs.length > 1) {
       dotsContainer.style.display = "flex"; 
-      slider.addEventListener("scroll", () => {
-        const width = slider.clientWidth;
-        const scrollLeft = slider.scrollLeft;
-        const activeIndex = Math.round(scrollLeft / width);
+      photoContainer.addEventListener("scroll", () => {
+        // 计算滑动到第几张（因为两边有留白，所以直接用scrollLeft除以单张卡片宽度+间距）
+        // 但使用 scroll-snap 时，直接获取居中元素的索引更准确
+        const cardWidth = photoContainer.querySelector('.slide-item').offsetWidth + 15; // 卡片宽 + gap
+        const scrollLeft = photoContainer.scrollLeft;
+        // 因为前面有个 ::before 的 padding，计算时要考虑到
+        const activeIndex = Math.round(scrollLeft / cardWidth);
         
         const dots = dotsContainer.querySelectorAll(".dot");
         dots.forEach((dot, i) => {
