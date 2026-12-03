@@ -6,90 +6,152 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<title>测测你是野餐的哪只小可爱</title>
+<title>来「设计野餐」捕获你的萌宠分身</title>
 <style>
+  /* 🎨 核心配色（提取自插画） */
+  :root {
+    --bg-color: #F9F6EB;       /* 奶油米白（背景） */
+    --text-main: #3D332B;      /* 深咖色（主文字） */
+    --text-sub: #8A7C71;       /* 浅灰咖（副文字） */
+    --btn-yellow: #F2B84B;     /* 姜黄色（主按钮、高亮） */
+    --sand-border: #E8D5B5;    /* 暖沙色（边框、进度条底） */
+    --sea-blue: #7BA6C5;       /* 莫兰迪海蓝（香调小字） */
+    --pink-dirty: #E07B7B;     /* 脏粉色（标签底色） */
+    --card-white: #FFFFFF;     /* 卡片纯白 */
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-    background: #fff1d7; color: #5a4a2f; min-height: 100vh;
+    background: var(--bg-color); color: var(--text-main); min-height: 100vh;
     display: flex; justify-content: center; padding: 20px 16px;
   }
   .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; min-height: calc(100vh - 40px); }
   .screen { display: none; flex-direction: column; flex: 1; }
   .screen.active { display: flex; }
 
-  /* 首页 */
+  /* ================= 首页 ================= */
   #screen-intro { justify-content: center; align-items: center; }
   .intro { text-align: center; padding: 0 20px; }
-  .intro h1 { font-size: 26px; margin-bottom: 16px; letter-spacing: 1px; color: #4a3b22; line-height: 1.4; }
-  .intro p { color: #8a7550; font-size: 15px; line-height: 1.7; margin-bottom: 40px; }
+  .intro h1 { font-size: 28px; margin-bottom: 16px; letter-spacing: 1px; color: var(--text-main); line-height: 1.4; font-weight: 800; }
+  .intro p { color: var(--text-sub); font-size: 15px; line-height: 1.7; margin-bottom: 40px; font-weight: 500; }
   .btn {
-    display: inline-block; background: #ffe2a3; color: #5a4a2f; border: none; border-radius: 999px; padding: 14px 44px;
-    font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 10px rgba(200,160,80,.25); transition: opacity .2s, transform .1s;
+    display: inline-block; background: var(--btn-yellow); color: var(--text-main); border: none; border-radius: 999px; padding: 16px 50px;
+    font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(242,184,75,.3); transition: opacity .2s, transform .1s;
   }
-  .btn:hover { opacity: .88; } .btn:active { transform: scale(.98); }
+  .btn:hover { opacity: .9; } .btn:active { transform: scale(.96); }
 
-  /* 答题页 */
-  .quiz-header { width: 100%; padding-top: 10px; margin-bottom: 20px; }
-  .progress-bar { height: 4px; background: #f3e3c4; border-radius: 2px; margin-bottom: 8px; overflow: hidden; }
-  .progress-inner { height: 100%; width: 0; background: #e8b95a; transition: width .3s ease; }
-  .progress-text { font-size: 13px; color: #a8905f; text-align: right; font-weight: 500; }
+  /* ================= 答题页 ================= */
+  .quiz-header { width: 100%; padding-top: 10px; margin-bottom: 24px; }
+  .progress-bar { height: 6px; background: var(--sand-border); border-radius: 3px; margin-bottom: 10px; overflow: hidden; }
+  .progress-inner { height: 100%; width: 0; background: var(--btn-yellow); border-radius: 3px; transition: width .3s ease; }
+  .progress-text { font-size: 14px; color: var(--text-sub); text-align: right; font-weight: 600; }
   .quiz-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
-  .question { font-size: 20px; font-weight: 600; line-height: 1.5; margin-bottom: 28px; color: #4a3b22; text-align: center; }
+  
+  .question { font-size: 22px; font-weight: 800; line-height: 1.5; margin-bottom: 32px; color: var(--text-main); text-align: center; }
   
   .option {
-    display: block; width: 100%; text-align: left; background: #fffaf0; border: 1px solid #f0dfbe; border-radius: 14px;
-    padding: 16px 18px; font-size: 16px; font-weight: 600; line-height: 1.6; color: #5a4a2f;
-    margin-bottom: 12px; cursor: pointer; transition: all .2s;
+    display: block; width: 100%; text-align: left; 
+    background: var(--card-white); 
+    border: 2px solid var(--sand-border); 
+    border-radius: 16px;
+    padding: 18px 20px; font-size: 16px; font-weight: 600; line-height: 1.6; color: var(--text-main);
+    margin-bottom: 14px; cursor: pointer; transition: all .2s;
   }
-  .option:hover { border-color: #e8b95a; background: #fff5e0; }
-  .option:active { background: #ffeed2; }
-  .option.selected { border-color: #e8b95a; background: #ffe2a3; box-shadow: 0 2px 8px rgba(232,185,90,.3); }
+  .option:hover { border-color: var(--btn-yellow); }
+  .option:active { transform: scale(.98); }
+  .option.selected { 
+    border-color: var(--btn-yellow); 
+    background: #FFF9EE; 
+    box-shadow: 0 2px 10px rgba(242,184,75,.15); 
+  }
 
   .nav-prev { text-align: right; margin-top: 10px; padding-right: 5px; height: 24px; }
-  .btn-prev { background: none; border: none; color: #a8905f; font-size: 14px; font-weight: 500; cursor: pointer; display: none; transition: color .2s; }
-  .btn-prev:hover { color: #5a4a2f; }
+  .btn-prev { background: none; border: none; color: var(--text-sub); font-size: 14px; font-weight: 600; cursor: pointer; display: none; transition: color .2s; }
+  .btn-prev:hover { color: var(--text-main); }
 
-  /* 结果页 */
+  /* ================= 结果页 ================= */
   #screen-result { justify-content: flex-start; padding-top: 10px; }
-  .result-card { background: #fffaf0; border-radius: 20px; padding: 24px 20px; text-align: center; box-shadow: 0 4px 20px rgba(200,160,80,.12); margin-top: 20px; }
+  .result-card { 
+    background: var(--card-white); 
+    border-radius: 24px; 
+    padding: 30px 20px 40px; 
+    text-align: center; 
+    box-shadow: 0 10px 30px rgba(232,213,181,.3); 
+    margin-top: 20px; 
+  }
   
+  /* 🎞️ 拍立得相册样式 */
+  .photo-wrapper { position: relative; width: 100%; max-width: 260px; margin: 0 auto 24px; }
+  
+  /* 拍立得白框与阴影 */
   .photo {
-    width: 75%; max-width: 220px; aspect-ratio: 1 / 1; overflow: hidden; 
-    border-radius: 50%; background: #f3e3c4; margin: 0 auto 20px; 
-    position: relative; display: flex; align-items: center; justify-content: center; 
-    border: 4px solid #fff; box-shadow: 0 8px 24px rgba(200, 160, 80, 0.3); 
+    width: 100%; 
+    aspect-ratio: 1 / 1.15; /* 长方形，下方留白 */
+    border-radius: 6px; 
+    background: #FFFFFF;
+    padding: 12px 12px 40px 12px; /* 重点：下方留白 40px */
+    box-shadow: 0 10px 25px rgba(200, 160, 80, 0.25); /* 暖色立体阴影 */
+    position: relative;
+    overflow: hidden;
   }
-  .photo-fallback { position: absolute; color: #b8a274; font-size: 15px; font-weight: 500; }
-  .photo img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
-  
-  .hidden-badge { display: none; font-size: 12px; color: #a8802f; border: 1px solid #e8b95a; border-radius: 999px; padding: 2px 10px; margin-bottom: 12px; }
-  .result-name { font-size: 26px; font-weight: 700; margin-bottom: 8px; color: #4a3b22; }
-  .result-desc { font-size: 15px; color: #7a6540; margin-bottom: 20px; font-weight: 500; }
-  
-  .info-group { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }
-  .result-scent { 
-    font-size: 14px; color: #b57d3b; font-weight: 500; background: #fff0db; border: 1px dashed #e8b95a;
-    padding: 12px 20px; border-radius: 12px; line-height: 1.6; text-align: center; width: 100%; max-width: 320px;
-  }
-  .scent-notes { color: #c98a3a; font-size: 12px; font-weight: 400; }
 
-  .hybrid-info { margin-top: 15px; padding-top: 15px; border-top: 1px dashed #f0dfbe; font-size: 13px; color: #a8905f; line-height: 1.8; text-align: center; padding-left: 10px; padding-right: 10px; }
-  .hybrid-title { text-align: center; margin-bottom: 12px; font-weight: 600; font-size: 14px; color: #b57d3b; }
-  .trait-badge { font-size: 11px; color: #b57d3b; background: #fff0db; padding: 2px 6px; border-radius: 4px; margin-left: 4px; display: inline-block; font-weight: 500; }
-  .actions { text-align: center; margin-top: 24px; margin-bottom: 20px; }
+  .slider { 
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; 
+    width: 100%; height: 100%; 
+    border-radius: 4px; 
+    background: var(--bg-color);
+  }
+  .slider::-webkit-scrollbar { display: none; }
+  .slider img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+  
+  .error-text { 
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+    color: var(--pink-dirty); font-size: 13px; font-weight: 700; text-align: center; width: 80%; 
+  }
+
+  /* 底部小圆点 */
+  .dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; height: 8px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sand-border); transition: all 0.3s; }
+  .dot.active { background: var(--btn-yellow); width: 18px; border-radius: 4px; }
+
+  /* 文字与标签区 */
+  .hidden-badge { display: none; font-size: 12px; color: var(--card-white); background: var(--sea-blue); border-radius: 999px; padding: 4px 12px; margin-bottom: 16px; font-weight: 600; letter-spacing: 1px; }
+  .result-name { font-size: 28px; font-weight: 800; margin-bottom: 8px; color: var(--text-main); }
+  .result-desc { font-size: 15px; color: var(--text-sub); margin-bottom: 24px; font-weight: 500; }
+  
+  .info-group { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; }
+  .result-scent { 
+    font-size: 15px; color: var(--text-main); font-weight: 600; 
+    background: #FFF9EE; border: 1px dashed var(--btn-yellow); 
+    padding: 16px 20px; border-radius: 16px; line-height: 1.6; text-align: center; width: 100%; max-width: 320px;
+  }
+  .scent-notes { color: var(--sea-blue); font-size: 13px; font-weight: 600; margin-top: 4px; display: inline-block;}
+
+  .hybrid-info { margin-top: 15px; padding-top: 20px; border-top: 1px dashed var(--sand-border); font-size: 14px; color: var(--text-main); line-height: 2; text-align: center; padding-left: 10px; padding-right: 10px; }
+  .hybrid-title { text-align: center; margin-bottom: 14px; font-weight: 800; font-size: 15px; color: var(--text-main); }
+  
+  .trait-badge { 
+    font-size: 12px; color: var(--card-white); background: var(--pink-dirty); 
+    padding: 3px 8px; border-radius: 6px; margin-left: 6px; 
+    display: inline-block; font-weight: 600; 
+  }
+  
+  .actions { text-align: center; margin-top: 30px; margin-bottom: 20px; }
 </style>
 </head>
 <body>
 <div class="app">
+  <!-- 首页 -->
   <div class="screen active" id="screen-intro">
     <div class="intro">
-      <h1>测测你是野餐的<br>哪只小可爱</h1>
-      <p>12 道日常小题<br>看看你像设计野餐里的谁</p>
+      <h1>来「设计野餐」<br>捕获你的萌宠分身🐾</h1>
+      <p>12个日常瞬间<br>看看你是野餐里的哪只小可爱</p>
       <button class="btn" onclick="startTest()">开始测试</button>
     </div>
   </div>
 
+  <!-- 答题页 -->
   <div class="screen" id="screen-quiz">
     <div class="quiz-header">
       <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
@@ -102,11 +164,15 @@
     </div>
   </div>
 
+  <!-- 结果页 -->
   <div class="screen" id="screen-result">
     <div class="result-card">
-      <div class="photo" id="photoContainer">
-        <span class="photo-fallback">请稍后一会喵！</span>
+      <!-- 相册区 -->
+      <div class="photo-wrapper">
+        <div class="photo" id="photoContainer"></div>
+        <div class="dots" id="dotsContainer"></div>
       </div>
+      
       <div class="hidden-badge" id="hiddenBadge">隐藏款 · 遇到算有缘</div>
       <div class="result-name" id="resultName"></div>
       <div class="result-desc" id="resultDesc"></div>
@@ -118,7 +184,7 @@
 </div>
 
 <script>
-// 【12题版】精细调优权重
+// ============ 12道核心题目 ============
 const questions = [
   {
     q: "周末突然空出半天，你的第一反应是：",
@@ -217,17 +283,18 @@ const questions = [
   }
 ];
 
+// ============ 结果数据（10只宠物，每只5张图片） ============
 const results = {
-  "偷肥": { desc: "先找零食再慢慢观察世界", traits: "低电量 · 零食脑", img: "images/toufei.jpg", scent: "兜里总藏着零食，有点像你的香气…<br><b>偷吃一口黄油曲奇</b><br><span class='scent-notes'>焦糖黄油 · 烤坚果</span>" },
-  "肥妹": { desc: "喜欢你会让你知道", traits: "高敏型 · 直球怪", img: "images/feimei.jpg", scent: "让人想抱抱，凑近一点是…<br><b>刚洗完澡的宝宝香</b><br><span class='scent-notes'>婴儿皂香 · 奶香白麝香</span>" },
-  "奈奈": { desc: "看到好玩的就想冲", traits: "高能量 · 莽撞派", img: "images/nainai.jpg", scent: "跑起来带风，属于你的明快香气是…<br><b>爆汁大柚子与野草</b><br><span class='scent-notes'>葡萄柚 · 绿叶 · 干净皂感</span>" },
-  "七喜": { desc: "稳一点也欢脱一点", traits: "情绪稳 · 端水师", img: "images/qixi.jpg", scent: "让人安心，你身上淡淡的…<br><b>温吞的白桃乌龙茶</b><br><span class='scent-notes'>白桃 · 乌龙茶 · 雪松</span>" },
-  "米兜": { desc: "可以给建议但我自己判断", traits: "反骨型 · 小犟种", img: "images/midou.jpg", scent: "拽拽的不好惹，但专属你的个性香气是…<br><b>机车夹克与黑胡椒</b><br><span class='scent-notes'>粉红胡椒 · 皮革 · 广藿香</span>" },
-  "小猪": { desc: "安静成熟但边界很硬", traits: "高边界 · 猫系人", img: "images/xiaozhu.jpg", scent: "别靠太近哦，留有余地的香气是…<br><b>雨后高冷猫薄荷</b><br><span class='scent-notes'>青苔 · 潮湿绿意 · 白麝香</span>" },
-  "路虎": { desc: "会招呼人也会搞点小状况", traits: "显眼包 · 整活王", img: "images/luhu.jpg", scent: "自带显眼包 BGM，像打翻了的…<br><b>微醺气泡水</b><br><span class='scent-notes'>青柠 · 朗姆酒 · 薄荷</span>" },
-  "离谱": { desc: "场子我组风格要有我的审美", traits: "审美控 · 折腾王", img: "images/lipu.jpg", scent: "主打香臭香臭，极其挑人的…<br><b>怪味冬瓜茶</b><br><span class='scent-notes'>冬瓜茶 · 焦糖 · 奇特发酵树脂</span>" },
-  "bb鸡": { desc: "独立和亲人不冲突", traits: "自洽型 · 抽离感", img: "images/bbji.jpg", scent: "飞过来带起的风里，有软糯又独立的…<br><b>烤火麻薯</b><br><span class='scent-notes'>糯米 · 椰奶 · 暖调檀木</span>" },
-  "阿东": { desc: "我自己能过也愿意跟你玩", traits: "野生型 · 自由魂", img: "images/adong.jpg", scent: "偶尔靠近，风里夹杂着微苦的…<br><b>流浪雨夜与旧书页</b><br><span class='scent-notes'>雨水 · 旧纸张 · 旷野泥土</span>" }
+  "偷肥": { desc: "先找零食再慢慢观察世界", traits: "低电量 · 零食脑", imgs: ["images/toufei_1.jpg", "images/toufei_2.jpg", "images/toufei_3.jpg", "images/toufei_4.jpg", "images/toufei_5.jpg"], scent: "兜里总藏着零食，有点像你的香气…<br><b>偷吃一口黄油曲奇</b><br><span class='scent-notes'>焦糖黄油 · 烤坚果</span>" },
+  "肥妹": { desc: "喜欢你会让你知道", traits: "高敏型 · 直球怪", imgs: ["images/feimei_1.jpg", "images/feimei_2.jpg", "images/feimei_3.jpg", "images/feimei_4.jpg", "images/feimei_5.jpg"], scent: "让人想抱抱，凑近一点是…<br><b>刚洗完澡的宝宝香</b><br><span class='scent-notes'>婴儿皂香 · 奶香白麝香</span>" },
+  "奈奈": { desc: "看到好玩的就想冲", traits: "高能量 · 莽撞派", imgs: ["images/nainai_1.jpg", "images/nainai_2.jpg", "images/nainai_3.jpg", "images/nainai_4.jpg", "images/nainai_5.jpg"], scent: "跑起来带风，属于你的明快香气是…<br><b>爆汁大柚子与野草</b><br><span class='scent-notes'>葡萄柚 · 绿叶 · 干净皂感</span>" },
+  "七喜": { desc: "稳一点也欢脱一点", traits: "情绪稳 · 端水师", imgs: ["images/qixi_1.jpg", "images/qixi_2.jpg", "images/qixi_3.jpg", "images/qixi_4.jpg", "images/qixi_5.jpg"], scent: "让人安心，你身上淡淡的…<br><b>温吞的白桃乌龙茶</b><br><span class='scent-notes'>白桃 · 乌龙茶 · 雪松</span>" },
+  "米兜": { desc: "可以给建议但我自己判断", traits: "反骨型 · 小犟种", imgs: ["images/midou_1.jpg", "images/midou_2.jpg", "images/midou_3.jpg", "images/midou_4.jpg", "images/midou_5.jpg"], scent: "拽拽的不好惹，但专属你的个性香气是…<br><b>机车夹克与黑胡椒</b><br><span class='scent-notes'>粉红胡椒 · 皮革 · 广藿香</span>" },
+  "小猪": { desc: "安静成熟但边界很硬", traits: "高边界 · 猫系人", imgs: ["images/xiaozhu_1.jpg", "images/xiaozhu_2.jpg", "images/xiaozhu_3.jpg", "images/xiaozhu_4.jpg", "images/xiaozhu_5.jpg"], scent: "别靠太近哦，留有余地的香气是…<br><b>雨后高冷猫薄荷</b><br><span class='scent-notes'>青苔 · 潮湿绿意 · 白麝香</span>" },
+  "路虎": { desc: "会招呼人也会搞点小状况", traits: "显眼包 · 整活王", imgs: ["images/luhu_1.jpg", "images/luhu_2.jpg", "images/luhu_3.jpg", "images/luhu_4.jpg", "images/luhu_5.jpg"], scent: "自带显眼包 BGM，像打翻了的…<br><b>微醺气泡水</b><br><span class='scent-notes'>青柠 · 朗姆酒 · 薄荷</span>" },
+  "离谱": { desc: "场子我组风格要有我的审美", traits: "审美控 · 折腾王", imgs: ["images/lipu_1.jpg", "images/lipu_2.jpg", "images/lipu_3.jpg", "images/lipu_4.jpg", "images/lipu_5.jpg"], scent: "主打香臭香臭，极其挑人的…<br><b>怪味冬瓜茶</b><br><span class='scent-notes'>冬瓜茶 · 焦糖 · 奇特发酵树脂</span>" },
+  "bb鸡": { desc: "独立和亲人不冲突", traits: "自洽型 · 抽离感", imgs: ["images/bbji_1.jpg", "images/bbji_2.jpg", "images/bbji_3.jpg", "images/bbji_4.jpg", "images/bbji_5.jpg"], scent: "飞过来带起的风里，有软糯又独立的…<br><b>烤火麻薯</b><br><span class='scent-notes'>糯米 · 椰奶 · 暖调檀木</span>" },
+  "阿东": { desc: "我自己能过也愿意跟你玩", traits: "野生型 · 自由魂", imgs: ["images/adong_1.jpg", "images/adong_2.jpg", "images/adong_3.jpg", "images/adong_4.jpg", "images/adong_5.jpg"], scent: "偶尔靠近，风里夹杂着微苦的…<br><b>流浪雨夜与旧书页</b><br><span class='scent-notes'>雨水 · 旧纸张 · 旷野泥土</span>" }
 };
 
 let current = 0, answers = [], scores = {};
@@ -312,7 +379,6 @@ function getResult(answers, scores) {
     picked = p || candidates[0];
   }
 
-  // 隐藏阿东：第12题(潜水) + 第2题(推了)
   const isHidden = answers[11] === 0 && answers[1] === 2;
   if (isHidden && ["肥妹", "偷肥", "七喜"].indexOf(picked) === -1) {
     picked = "阿东";
@@ -366,30 +432,68 @@ function showResult() {
     hybridText += `<div style="text-align:center;">极其纯粹的 <b>100% ${resData.main}</b> <span class="trait-badge">${data.traits}</span></div>`;
   } else {
     const traitMain = results[resData.main].traits;
-    hybridText += `<div style="margin-bottom:6px;"><b>前调 (第一印象)</b>：${resData.pMain}% 的 ${resData.main} <span class="trait-badge">${traitMain}</span></div>`;
+    hybridText += `<div style="margin-bottom:6px;"><b>前调</b>：${resData.pMain}% 的 ${resData.main} <span class="trait-badge">${traitMain}</span></div>`;
     if (resData.sec) {
       const traitSec = results[resData.sec].traits;
-      hybridText += `<div style="margin-bottom:6px;"><b>中调 (核心灵魂)</b>：${resData.pSec}% 的 ${resData.sec} <span class="trait-badge">${traitSec}</span></div>`;
+      hybridText += `<div style="margin-bottom:6px;"><b>中调</b>：${resData.pSec}% 的 ${resData.sec} <span class="trait-badge">${traitSec}</span></div>`;
     }
     if (resData.ter) {
       const traitTer = results[resData.ter].traits;
-      hybridText += `<div><b>后调 (隐秘余香)</b>：${resData.pTer}% 的 ${resData.ter} <span class="trait-badge">${traitTer}</span></div>`;
+      hybridText += `<div><b>后调</b>：${resData.pTer}% 的 ${resData.ter} <span class="trait-badge">${traitTer}</span></div>`;
     }
   }
   hybridContainer.innerHTML = hybridText;
 
+  // ====== 渲染拍立得滑动相册 ======
   const photoContainer = document.getElementById("photoContainer");
-  photoContainer.innerHTML = '<span class="photo-fallback">请稍后一会喵！</span>';
-  const img = new Image();
-  img.src = data.img;
-  img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1;';
-  img.onload = function() {
-    photoContainer.innerHTML = "";
-    photoContainer.appendChild(img);
-  };
-  img.onerror = function() {
-    photoContainer.innerHTML = `<span class="photo-fallback" style="color:#d9534f;">图片飞走了</span>`;
-  };
+  const dotsContainer = document.getElementById("dotsContainer");
+  
+  photoContainer.innerHTML = ''; 
+  dotsContainer.innerHTML = ''; 
+
+  if (data.imgs && data.imgs.length > 0) {
+    const slider = document.createElement("div");
+    slider.className = "slider";
+    slider.id = "sliderContainer";
+
+    data.imgs.forEach((src, index) => {
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = resData.main;
+      
+      if (index === 0) {
+        img.onerror = function() {
+          photoContainer.innerHTML = `<div class="error-text">图片飞走了<br>请检查图片路径</div>`;
+        };
+      }
+
+      const dot = document.createElement("div");
+      dot.className = "dot" + (index === 0 ? " active" : "");
+      
+      slider.appendChild(img);
+      dotsContainer.appendChild(dot);
+    });
+
+    photoContainer.appendChild(slider);
+
+    if (data.imgs.length > 1) {
+      dotsContainer.style.display = "flex"; 
+      slider.addEventListener("scroll", () => {
+        const width = slider.clientWidth;
+        const scrollLeft = slider.scrollLeft;
+        const activeIndex = Math.round(scrollLeft / width);
+        
+        const dots = dotsContainer.querySelectorAll(".dot");
+        dots.forEach((dot, i) => {
+          dot.classList.toggle("active", i === activeIndex);
+        });
+      });
+    } else {
+      dotsContainer.style.display = "none"; 
+    }
+  } else {
+    photoContainer.innerHTML = '<div class="error-text">图片飞走了</div>';
+  }
 }
 </script>
 </body>
