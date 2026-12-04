@@ -1,646 +1,280 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<title>来「设计野餐」捕获你的萌宠分身</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<title>设计野餐｜宠物人格测试</title>
 <style>
-:root {
-  --bg-color: #F9F6EB;
-  --text-main: #3D332B;
-  --text-sub: #8A7C71;
-  --btn-yellow: #F2B84B;
-  --sand-border: #E8D5B5;
-  --sea-blue: #7BA6C5;
-  --card-white: #FFFFFF;
-}
+  /* ==========================================
+     🌟 1. 全局样式与配色（想换颜色改这里）
+     ========================================== */
+  :root {
+    --bg-color: #F9F6EB;       /* 奶油白背景 */
+    --text-main: #3D332B;      /* 深咖色主文字 */
+    --text-sub: #8A7C71;       /* 浅灰咖副文字 */
+    --btn-yellow: #F2B84B;     /* 姜黄色按钮 */
+    --sand-border: #E8D5B5;    /* 暖沙色边框 */
+    --sea-blue: #7BA6C5;       /* 莫兰迪海蓝 */
+    --card-white: #FFFFFF;     /* 纯白卡片 */
+  }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    background: var(--bg-color); color: var(--text-main); min-height: 100vh;
+    display: flex; justify-content: center; 
+  }
+  
+  .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; min-height: 100vh; }
+  .screen { display: none; flex-direction: column; flex: 1; }
+  .screen.active { display: flex; }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-  background: var(--bg-color);
-  color: var(--text-main);
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-}
+  /* ==========================================
+     🌟 2. 首页（全屏背景图+透明热区）
+     ========================================== */
+  #screen-intro {
+    /* 🚨 注意：确保你的图片名字是 cover.webp 并且放在 images 文件夹里 */
+    background-image: url('images/cover.webp'); 
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    width: 100%;
+    height: 100vh;
+  }
+  
+  /* 透明点击热区，已经放大了区域，随便点都能进 */
+  .click-area {
+    position: absolute;
+    top: 55%; left: 15%; width: 70%; height: 15%;
+    cursor: pointer; border-radius: 20px; transition: transform 0.2s;
+  }
+  .click-area:active { transform: scale(0.96); }
 
-.app {
-  width: 100%;
-  max-width: 480px;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
+  /* ==========================================
+     🌟 3. 答题页样式
+     ========================================== */
+  #screen-quiz { padding: 20px 16px 40px; }
+  .quiz-header { width: 100%; padding-top: 10px; margin-bottom: 24px; }
+  .progress-bar { height: 6px; background: var(--sand-border); border-radius: 3px; margin-bottom: 10px; overflow: hidden; }
+  .progress-inner { height: 100%; width: 0; background: var(--btn-yellow); border-radius: 3px; transition: width .3s ease; }
+  .progress-text { font-size: 14px; color: var(--text-sub); text-align: right; font-weight: 600; }
+  .quiz-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
+  
+  .question { font-size: 19px; font-weight: 800; line-height: 1.5; margin-bottom: 28px; color: var(--text-main); text-align: left; padding: 0 10px; }
+  .option {
+    display: block; width: 100%; text-align: left; background: var(--card-white); border: 2px solid var(--sand-border); border-radius: 16px;
+    padding: 16px 18px; font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--text-main);
+    margin-bottom: 14px; cursor: pointer; transition: all .2s;
+  }
+  .option:active { transform: scale(.98); }
+  .option.selected { border-color: var(--btn-yellow); background: #FFF9EE; box-shadow: 0 2px 10px rgba(242,184,75,.15); }
 
-.screen {
-  display: none;
-  flex-direction: column;
-  flex: 1;
-}
+  .nav-prev { text-align: right; margin-top: 10px; padding-right: 5px; height: 24px; }
+  .btn-prev { background: none; border: none; color: var(--text-sub); font-size: 14px; font-weight: 600; cursor: pointer; display: none; }
 
-.screen.active { display: flex; }
+  /* ==========================================
+     🌟 4. 结果页样式
+     ========================================== */
+  #screen-result { justify-content: flex-start; padding: 20px 16px 40px; }
+  .result-card { background: var(--card-white); border-radius: 24px; padding: 24px 10px 40px; text-align: center; box-shadow: 0 10px 30px rgba(232,213,181,.3); margin-top: 10px; }
+  
+  /* 滑动相册 */
+  .photo-wrapper { position: relative; width: 100%; margin: 0 auto 10px; }
+  .slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; width: 100%; padding: 20px 0; }
+  .slider::-webkit-scrollbar { display: none; }
+  .slide-item {
+    flex: 0 0 70%; margin: 0 15%; aspect-ratio: 1 / 1; border-radius: 16px; 
+    background: var(--card-white); box-shadow: 0 0 25px rgba(200, 160, 80, 0.25); 
+    overflow: hidden; scroll-snap-align: center;
+  }
+  .slide-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  
+  /* 左滑提示 */
+  .swipe-hint { text-align: center; font-size: 12px; color: var(--text-sub); margin-bottom: 15px; animation: pulse 1.5s infinite; transition: opacity 0.5s; }
+  @keyframes pulse { 0% { opacity: 0.5; transform: translateX(0); } 50% { opacity: 1; transform: translateX(-5px); } 100% { opacity: 0.5; transform: translateX(0); } }
 
-/* 首页 */
-#screen-intro {
-  background-image: url('images/cover.webp');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  position: relative;
-  width: 100%;
-  height: 100vh;
-}
+  /* 小圆点 */
+  .dots { display: flex; justify-content: center; gap: 6px; height: 8px; margin-top: 5px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sand-border); transition: all 0.3s; }
+  .dot.active { background: var(--btn-yellow); width: 18px; border-radius: 4px; }
 
-.click-area {
-  position: absolute;
-  top: 55%;
-  left: 15%;
-  width: 70%;
-  height: 15%;
-  cursor: pointer;
-  border-radius: 20px;
-  transition: transform 0.2s;
-}
+  .result-name { font-size: 28px; font-weight: 800; margin-bottom: 8px; color: var(--text-main); }
+  .result-desc { font-size: 15px; color: var(--text-sub); margin-bottom: 24px; font-weight: 500; }
+  
+  /* 香气展示 */
+  .info-group { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; }
+  .result-scent { font-size: 15px; color: var(--text-main); font-weight: 600; background: #FFF9EE; border: 1px dashed var(--btn-yellow); padding: 16px 20px; border-radius: 16px; line-height: 1.6; text-align: center; width: 100%; max-width: 320px; }
+  .scent-notes { color: var(--sea-blue); font-size: 13px; font-weight: 600; margin-top: 4px; display: inline-block; }
 
-.click-area:active { transform: scale(0.96); }
+  /* 香调成分 */
+  .hybrid-info { margin-top: 15px; padding-top: 20px; border-top: 1px dashed var(--sand-border); font-size: 14px; color: var(--text-main); line-height: 2; text-align: center; }
+  .hybrid-title { text-align: center; margin-bottom: 14px; font-weight: 800; font-size: 15px; color: var(--text-main); }
+  .trait-badge { font-size: 12px; color: var(--text-sub); border: 1px solid var(--sand-border); padding: 1px 6px; border-radius: 4px; margin-left: 6px; display: inline-block; }
 
-/* 答题页与结果页 */
-#screen-quiz, #screen-result {
-  padding: 20px 16px 40px;
-}
+  /* 二维码 */
+  .qr-container { margin-top: 30px; padding: 20px; background: #FFF9EE; border: 1px dashed var(--sand-border); border-radius: 16px; text-align: center; }
+  .qr-text { font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 12px; }
+  .qr-img { width: 120px; height: 120px; border-radius: 8px; margin: 0 auto; display: block; }
+  .qr-hint { font-size: 12px; color: var(--text-sub); margin-top: 8px; }
 
-/* 答题页 */
-.quiz-header {
-  width: 100%;
-  padding-top: 10px;
-  margin-bottom: 24px;
-}
-
-.progress-bar {
-  height: 6px;
-  background: var(--sand-border);
-  border-radius: 3px;
-  margin-bottom: 10px;
-  overflow: hidden;
-}
-
-.progress-inner {
-  height: 100%;
-  width: 0;
-  background: var(--btn-yellow);
-  border-radius: 3px;
-  transition: width .3s ease;
-}
-
-.progress-text {
-  font-size: 14px;
-  color: var(--text-sub);
-  text-align: right;
-  font-weight: 600;
-}
-
-.quiz-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-bottom: 40px;
-}
-
-.question {
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1.5;
-  margin-bottom: 28px;
-  color: var(--text-main);
-  text-align: left;
-  padding: 0 10px;
-  letter-spacing: 0.5px;
-}
-
-.option {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: var(--card-white);
-  border: 2px solid var(--sand-border);
-  border-radius: 16px;
-  padding: 16px 18px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.6;
-  color: var(--text-main);
-  margin-bottom: 14px;
-  cursor: pointer;
-  transition: all .2s;
-}
-
-.option:hover { border-color: var(--btn-yellow); }
-.option:active { transform: scale(.98); }
-
-.option.selected {
-  border-color: var(--btn-yellow);
-  background: #FFF9EE;
-  box-shadow: 0 2px 10px rgba(242,184,75,.15);
-}
-
-.nav-prev {
-  text-align: right;
-  margin-top: 10px;
-  padding-right: 5px;
-  height: 24px;
-}
-
-.btn-prev {
-  background: none;
-  border: none;
-  color: var(--text-sub);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  display: none;
-  transition: color .2s;
-}
-
-.btn-prev:hover { color: var(--text-main); }
-
-/* 结果页 */
-#screen-result { justify-content: flex-start; }
-
-.result-card {
-  background: var(--card-white);
-  border-radius: 24px;
-  padding: 24px 10px 40px;
-  text-align: center;
-  box-shadow: 0 10px 30px rgba(232,213,181,.3);
-  margin-top: 10px;
-}
-
-/* 滑动相册 */
-.photo-wrapper {
-  position: relative;
-  width: 100%;
-  margin: 0 auto 10px;
-}
-
-.slider {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  width: 100%;
-  padding: 20px 0;
-}
-
-.slider::-webkit-scrollbar { display: none; }
-
-.slide-item {
-  flex: 0 0 70%;
-  margin: 0 15%;
-  aspect-ratio: 1 / 1;
-  border-radius: 16px;
-  background: var(--card-white);
-  box-shadow: 0 0 25px rgba(200, 160, 80, 0.25);
-  overflow: hidden;
-  scroll-snap-align: center;
-  position: relative;
-}
-
-.slider::before, .slider::after { display: none; }
-
-.slide-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.error-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: #d9534f;
-  font-size: 13px;
-  font-weight: 700;
-  text-align: center;
-  width: 80%;
-}
-
-.swipe-hint {
-  text-align: center;
-  font-size: 12px;
-  color: var(--text-sub);
-  margin-bottom: 15px;
-  animation: pulse 1.5s infinite;
-  transition: opacity 0.5s;
-}
-
-@keyframes pulse {
-  0% { opacity: 0.5; transform: translateX(0); }
-  50% { opacity: 1; transform: translateX(-5px); }
-  100% { opacity: 0.5; transform: translateX(0); }
-}
-
-.dots {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  height: 8px;
-  margin-top: 5px;
-}
-
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--sand-border);
-  transition: all 0.3s;
-}
-
-.dot.active {
-  background: var(--btn-yellow);
-  width: 18px;
-  border-radius: 4px;
-}
-
-.hidden-badge {
-  display: none;
-  font-size: 12px;
-  color: var(--card-white);
-  background: var(--sea-blue);
-  border-radius: 999px;
-  padding: 4px 12px;
-  margin-bottom: 16px;
-  font-weight: 600;
-  letter-spacing: 1px;
-}
-
-.result-name {
-  font-size: clamp(18px, 5.2vw, 24px);
-  font-weight: 800;
-  margin-bottom: 8px;
-  color: var(--text-main);
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-.result-desc {
-  font-size: 15px;
-  color: var(--text-sub);
-  margin-bottom: 24px;
-  font-weight: 500;
-}
-
-.info-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.result-scent {
-  font-size: 15px;
-  color: var(--text-main);
-  font-weight: 600;
-  background: #FFF9EE;
-  border: 1px dashed var(--btn-yellow);
-  padding: 16px 20px;
-  border-radius: 16px;
-  line-height: 1.6;
-  text-align: center;
-  width: 100%;
-  max-width: 320px;
-}
-
-.scent-notes {
-  color: var(--sea-blue);
-  font-size: 13px;
-  font-weight: 600;
-  margin-top: 4px;
-  display: inline-block;
-}
-
-.hybrid-info {
-  margin-top: 15px;
-  padding-top: 20px;
-  border-top: 1px dashed var(--sand-border);
-  font-size: 14px;
-  color: var(--text-main);
-  line-height: 2;
-  text-align: center;
-  padding-left: 10px;
-  padding-right: 10px;
-}
-
-.hybrid-title {
-  text-align: center;
-  margin-bottom: 14px;
-  font-weight: 800;
-  font-size: 15px;
-  color: var(--text-main);
-}
-
-.trait-badge {
-  font-size: 12px;
-  color: var(--text-sub);
-  background: transparent;
-  border: 1px solid var(--sand-border);
-  padding: 1px 6px;
-  border-radius: 4px;
-  margin-left: 6px;
-  display: inline-block;
-  font-weight: 500;
-}
-
-/* 香水小程序入口 */
-.qr-container {
-  width: 100%;
-  max-width: 320px;
-  margin: 42px auto 10px;
-  padding: 18px 16px;
-  background: #FFF9EE;
-  border: 1px dashed var(--sand-border);
-  border-radius: 18px;
-  text-align: center;
-}
-
-.qr-text {
-  font-size: 15px;
-  line-height: 1.6;
-  font-weight: 800;
-  color: var(--text-main);
-  margin-bottom: 5px;
-}
-
-.qr-img {
-  width: 112px;
-  height: 112px;
-  object-fit: contain;
-  border-radius: 8px;
-  margin: 0 auto;
-  display: block;
-}
-
-.actions {
-  text-align: center;
-  margin-top: 30px;
-  margin-bottom: 20px;
-}
-
-.btn-restart {
-  display: inline-block;
-  background: var(--btn-yellow);
-  color: var(--text-main);
-  border: none;
-  border-radius: 999px;
-  padding: 14px 44px;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(242,184,75,.3);
-  transition: opacity .2s, transform .1s;
-}
-
-.btn-restart:active { transform: scale(.96); }
+  .actions { text-align: center; margin-top: 30px; margin-bottom: 20px; }
+  .btn-restart { background: var(--btn-yellow); color: var(--text-main); border: none; border-radius: 999px; padding: 14px 44px; font-size: 16px; font-weight: 700; cursor: pointer; }
 </style>
 </head>
-
 <body>
 <div class="app">
-
-  <!-- 首页 -->
   <div class="screen active" id="screen-intro" onclick="startTest()">
     <div class="click-area"></div>
   </div>
 
-  <!-- 答题页 -->
   <div class="screen" id="screen-quiz">
     <div class="quiz-header">
-      <div class="progress-bar">
-        <div class="progress-inner" id="progressInner"></div>
-      </div>
+      <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
       <div class="progress-text" id="progressText"></div>
     </div>
-
     <div class="quiz-body">
       <div class="question" id="questionText"></div>
       <div id="options"></div>
-      <div class="nav-prev">
-        <button class="btn-prev" id="btnPrev" onclick="prevQuestion()">← 返回上一题</button>
-      </div>
+      <div class="nav-prev"><button class="btn-prev" id="btnPrev" onclick="prevQuestion()">← 返回上一题</button></div>
     </div>
   </div>
 
-  <!-- 结果页 -->
   <div class="screen" id="screen-result">
-
     <div class="result-card">
+      <!-- 相册区域 -->
       <div class="photo-wrapper">
         <div class="slider" id="photoContainer"></div>
         <div class="dots" id="dotsContainer"></div>
       </div>
-
       <div class="swipe-hint" id="swipeHint">👈 左滑解锁更多萌娃照片</div>
-
-      <div class="hidden-badge" id="hiddenBadge">隐藏款 · 遇到算有缘</div>
+      
+      <!-- 文字区域 -->
       <div class="result-name" id="resultName"></div>
       <div class="result-desc" id="resultDesc"></div>
-
-      <div class="info-group">
-        <div class="result-scent" id="resultScent"></div>
-      </div>
-
+      <div class="info-group"><div class="result-scent" id="resultScent"></div></div>
       <div class="hybrid-info" id="hybridContainer"></div>
-    </div>
 
-    <div class="qr-container">
-      <p class="qr-text">扫码进入设计野餐 探索更多气味灵感</p>
-      <img
-        src="images/qr.png"
-        alt="设计野餐香水小程序码"
-        class="qr-img"
-        onerror="this.style.display='none'"
-      >
+      <!-- 二维码区域 -->
+      <div class="qr-container">
+        <p class="qr-text">✨ 想闻闻你的专属香气？</p>
+        <img src="images/qr.png" alt="设计野餐小程序码" class="qr-img" onerror="this.style.display='none'">
+        <p class="qr-hint">长按识别，来「设计野餐」逛逛</p>
+      </div>
     </div>
-
-    <div class="actions">
-      <button class="btn-restart" onclick="startTest()">再测一次</button>
-    </div>
-
+    
+    <div class="actions"><button class="btn-restart" onclick="startTest()">再测一次</button></div>
   </div>
 </div>
 
 <script>
-// ============ 12道题目 ============
+/* ==========================================
+   🌟 模块 1：宠物人设与图片（想改文案和图片改这里）
+   ========================================== */
+const results = {
+  "偷肥": { desc: "先找零食再慢慢观察世界", traits: "低电量 · 零食脑", imgs: ["images/toufei_1.jpg", "images/toufei_2.jpg", "images/toufei_3.jpg", "images/toufei_4.jpg", "images/toufei_5.jpg"], scent: "兜里总藏着零食，有点像你的香气…<br><b>偷吃一口黄油曲奇</b><br><span class='scent-notes'>焦糖黄油 · 烤坚果</span>" },
+  "肥妹": { desc: "喜欢你会让你知道", traits: "高敏型 · 直球怪", imgs: ["images/feimei_1.jpg", "images/feimei_2.jpg", "images/feimei_3.jpg", "images/feimei_4.jpg", "images/feimei_5.jpg"], scent: "让人想抱抱，凑近一点是…<br><b>刚洗完澡的宝宝香</b><br><span class='scent-notes'>婴儿皂香 · 奶香白麝香</span>" },
+  "奈奈": { desc: "看到好玩的就想冲", traits: "高能量 · 莽撞派", imgs: ["images/nainai_1.jpg", "images/nainai_2.jpg", "images/nainai_3.jpg", "images/nainai_4.jpg", "images/nainai_5.jpg"], scent: "跑起来带风，属于你的明快香气是…<br><b>爆汁大柚子与野草</b><br><span class='scent-notes'>葡萄柚 · 绿叶 · 干净皂感</span>" },
+  "七喜": { desc: "稳一点也欢脱一点", traits: "情绪稳 · 端水师", imgs: ["images/qixi_1.jpg", "images/qixi_2.jpg", "images/qixi_3.jpg", "images/qixi_4.jpg", "images/qixi_5.jpg"], scent: "让人安心，你身上淡淡的…<br><b>温吞的白桃乌龙茶</b><br><span class='scent-notes'>白桃 · 乌龙茶 · 雪松</span>" },
+  "米兜": { desc: "可以给建议但我自己判断", traits: "反骨型 · 小犟种", imgs: ["images/midou_1.jpg", "images/midou_2.jpg", "images/midou_3.jpg", "images/midou_4.jpg", "images/midou_5.jpg"], scent: "拽拽的不好惹，但专属你的个性香气是…<br><b>机车夹克与黑胡椒</b><br><span class='scent-notes'>粉红胡椒 · 皮革 · 广藿香</span>" },
+  "小猪": { desc: "安静成熟但边界很硬", traits: "高边界 · 猫系人", imgs: ["images/xiaozhu_1.jpg", "images/xiaozhu_2.jpg", "images/xiaozhu_3.jpg", "images/xiaozhu_4.jpg", "images/xiaozhu_5.jpg"], scent: "别靠太近哦，留有余地的香气是…<br><b>雨后高冷猫薄荷</b><br><span class='scent-notes'>青苔 · 潮湿绿意 · 白麝香</span>" },
+  "路虎": { desc: "会招呼人也会搞点小状况", traits: "显眼包 · 整活王", imgs: ["images/luhu_1.jpg", "images/luhu_2.jpg", "images/luhu_3.jpg", "images/luhu_4.jpg", "images/luhu_5.jpg"], scent: "自带显眼包 BGM，像打翻了的…<br><b>微醺气泡水</b><br><span class='scent-notes'>青柠 · 朗姆酒 · 薄荷</span>" },
+  "离谱": { desc: "场子我组风格要有我的审美", traits: "审美控 · 折腾王", imgs: ["images/lipu_1.jpg", "images/lipu_2.jpg", "images/lipu_3.jpg", "images/lipu_4.jpg", "images/lipu_5.jpg"], scent: "主打香臭香臭，极其挑人的…<br><b>怪味冬瓜茶</b><br><span class='scent-notes'>冬瓜茶 · 焦糖 · 奇特发酵树脂</span>" },
+  "bb鸡": { desc: "独立和亲人不冲突", traits: "自洽型 · 抽离感", imgs: ["images/bbji_1.jpg", "images/bbji_2.jpg", "images/bbji_3.jpg", "images/bbji_4.jpg", "images/bbji_5.jpg"], scent: "飞过来带起的风里，有软糯又独立的…<br><b>烤火麻薯</b><br><span class='scent-notes'>糯米 · 椰奶 · 暖调檀木</span>" },
+  "阿东": { desc: "我自己能过也愿意跟你玩", traits: "野生型 · 自由魂", imgs: ["images/adong_1.jpg", "images/adong_2.jpg", "images/adong_3.jpg", "images/adong_4.jpg", "images/adong_5.jpg"], scent: "偶尔靠近，风里夹杂着微苦的…<br><b>流浪雨夜与旧书页</b><br><span class='scent-notes'>雨水 · 旧纸张 · 旷野泥土</span>" }
+};
+
+/* ==========================================
+   🌟 模块 2：题目与计分（想改题改这里）
+   ========================================== */
 const questions = [
   {
     q: "周末突然空出半天，<br>你的第一反应是：",
     options: [
-      { text: "宅家充电，窝在沙发刷剧吃零食", scores: { "偷肥": 3, "阿东": 1 } },
-      { text: "一秒出门！去哪都行，不在家就开心", scores: { "奈奈": 3, "路虎": 1 } },
-      { text: "约一两个熟人，找个安静角落待着", scores: { "七喜": 1, "bb鸡": 2 } }
+      { text: "宅家充电，窝在沙发刷剧吃零食", scores: { "偷肥": 3, "小猪": 1, "阿东": 2 } },
+      { text: "一秒出门！去哪都行，不在家就开心", scores: { "奈奈": 3, "路虎": 2, "阿东": 2, "米兜": 1 } },
+      { text: "约一两个熟人，找个安静角落待着", scores: { "七喜": 2, "bb鸡": 2, "小猪": 2 } }
     ]
   },
   {
     q: "朋友发来消息：<br>“设计野餐今天去海边放烟花，来吗？”",
     options: [
-      { text: "先问清有谁去、什么主题，再决定", scores: { "偷肥": 2, "小猪": 2 } },
+      { text: "先问清有谁去、什么主题，再决定", scores: { "小猪": 3, "离谱": 2, "七喜": 1 } },
       { text: "觉得有意思就答应，反正闲着也是闲着", scores: { "路虎": 3, "奈奈": 2, "离谱": 1 } },
-      { text: "虽然心动，但一想到社交就犯愁纠结", scores: { "阿东": 2, "肥妹": 2 } }
+      { text: "虽然心动，但一想到社交就犯愁纠结", scores: { "肥妹": 3, "阿东": 2, "偷肥": 1 } }
+    ]
+  },
+  {
+    q: "养了宠物的你（如果没有养，也可以想象一下～），<br>出门前是什么状态？",
+    options: [
+      { text: "依依不舍，还要再亲亲宝宝", scores: { "肥妹": 3, "七喜": 2, "偷肥": 2 } },
+      { text: "带上毛孩子，一起出门玩！", scores: { "奈奈": 3, "路虎": 2, "阿东": 2 } },
+      { text: "收拾好小窝，备好吃的再出门", scores: { "bb鸡": 3, "七喜": 2, "偷肥": 1, "离谱": 1 } }
     ]
   },
   {
     q: "出门前喷上「设计野餐」的香水，<br>你更想用气味给自己什么状态：",
     options: [
-      { text: "偏爱独特小众气味，自带神秘结界感", scores: { "离谱": 4, "米兜": 1, "小猪": 1 } },
-      { text: "喜欢熟悉治愈的味道，让人瞬间安心", scores: { "七喜": 1, "偷肥": 2, "阿东": 1 } },
-      { text: "偏爱明快鲜活，想要充满能量的气味", scores: { "奈奈": 2, "bb鸡": 2, "路虎": 1 } }
+      { text: "偏爱独特小众气味，自带神秘结界感", scores: { "离谱": 3, "米兜": 2, "小猪": 2 } },
+      { text: "喜欢熟悉治愈的味道，让人瞬间安心", scores: { "七喜": 3, "偷肥": 2, "肥妹": 1 } },
+      { text: "偏爱明快鲜活，想要充满能量的气味", scores: { "奈奈": 2, "路虎": 2, "bb鸡": 2 } }
     ]
   },
   {
-    q: "到了海边要放烟花，<br>面对特别活动你更想：",
+    q: "旁边来了很多不认识的新朋友凑热闹，<br>你的第一反应是：",
     options: [
-      { text: "主动挑大梁，负责摇人、定场地、控场", scores: { "离谱": 3, "bb鸡": 3 } },
-      { text: "配合打下手，重心放在吃喝和气氛上", scores: { "七喜": 1, "肥妹": 2, "偷肥": 1 } },
-      { text: "不想被安排任务，按自己节奏随性玩", scores: { "米兜": 2, "小猪": 2, "路虎": 1 } }
+      { text: "主动上前打招呼，聊得来就多聊几句", scores: { "奈奈": 3, "路虎": 2, "bb鸡": 2 } },
+      { text: "先远远暗中观察，气场对了再靠近", scores: { "小猪": 3, "阿东": 2, "离谱": 2 } },
+      { text: "自己玩自己的，不主动破冰但会回应", scores: { "米兜": 2, "偷肥": 2, "七喜": 1 } }
     ]
   },
   {
-    q: "旁边来了很多不认识的新朋友，<br>你的第一反应是：",
+    q: "有人一直拿你开玩笑，<br>你有点不舒服：",
     options: [
-      { text: "主动上前打招呼，聊得来就多聊几句", scores: { "bb鸡": 3, "奈奈": 2 } },
-      { text: "先远远暗中观察，气场对了再靠近", scores: { "偷肥": 2, "小猪": 2, "阿东": 1 } },
-      { text: "自己玩自己的，不主动破冰但会回应", scores: { "米兜": 1, "路虎": 1 } }
-    ]
-  },
-  {
-    q: "活动正热闹时现场出了点状况，<br>你的第一反应是：",
-    options: [
-      { text: "觉得挺逗，干脆上去搞怪救场", scores: { "路虎": 3, "奈奈": 2, "离谱": 3 } },
-      { text: "第一时间帮忙找人，或自己上手解决", scores: { "bb鸡": 3, "七喜": 1, "米兜": 1 } },
-      { text: "默默退到一边等解决，不想引人注目", scores: { "阿东": 2, "小猪": 2, "肥妹": 1 } }
-    ]
-  },
-  {
-    q: "突发情况让大家临时去室内唱歌，<br>此时你会：",
-    options: [
-      { text: "尽力解决状况，争取继续放烟花", scores: { "米兜": 2, "小猪": 2, "离谱": 2 } },
-      { text: "无所谓，怎么改都行，听大家安排", scores: { "七喜": 3, "偷肥": 1 } },
-      { text: "虽不情愿，但为了顾全大局默默配合", scores: { "肥妹": 2, "bb鸡": 2 } }
-    ]
-  },
-  {
-    q: "换了场地后，有人一直拿你开玩笑，<br>你有点不舒服：",
-    options: [
-      { text: "当场直接怼回去，一点面子都不留", scores: { "米兜": 2, "路虎": 2, "奈奈": 1 } },
-      { text: "不搭腔，冷脸看着他让他知难而退", scores: { "小猪": 3, "阿东": 1 } },
-      { text: "心里不太高兴，但为了不扫兴还是笑笑", scores: { "肥妹": 3, "七喜": 1 } }
+      { text: "当场直接怼回去，一点面子都不留", scores: { "米兜": 3, "肥妹": 2, "路虎": 2 } },
+      { text: "不搭腔，冷脸看着他让他知难而退", scores: { "小猪": 3, "阿东": 2, "bb鸡": 1 } },
+      { text: "心里不太高兴，但为了不扫兴还是笑笑", scores: { "七喜": 3, "肥妹": 2, "偷肥": 1 } }
     ]
   },
   {
     q: "有人过来搭话夸你：<br>“你今天真可爱/很有趣”，你会：",
     options: [
-      { text: "自信认领：“哎呀，被你发现了！”", scores: { "bb鸡": 3, "奈奈": 2, "离谱": 1 } },
-      { text: "表面云淡风轻，其实尾巴早翘上天", scores: { "肥妹": 2, "米兜": 1 } },
-      { text: "礼貌微笑点头，心里OS：有何企图？", scores: { "小猪": 3, "阿东": 1 } }
+      { text: "自信认领：“哎呀，被你发现了！”", scores: { "路虎": 3, "奈奈": 2, "bb鸡": 2 } },
+      { text: "表面云淡风轻，其实尾巴早翘上天", scores: { "肥妹": 3, "米兜": 2, "七喜": 1, "离谱": 1 } },
+      { text: "礼貌微笑点头，心里 OS：有何企图？", scores: { "小猪": 3, "阿东": 2, "离谱": 1 } }
     ]
   },
   {
     q: "聚会后半场，社交电量快耗尽，<br>你通常会：",
     options: [
-      { text: "直接找借口开溜，回家自己待着充电", scores: { "偷肥": 3, "阿东": 2, "小猪": 1 } },
-      { text: "越玩越兴奋，主动拉人去吃宵夜", scores: { "路虎": 3, "奈奈": 2 } },
-      { text: "留在原地陪大家，但已开始神游天外", scores: { "七喜": 1, "肥妹": 2 } }
+      { text: "直接找借口开溜，回家自己待着充电", scores: { "偷肥": 3, "阿东": 2, "小猪": 2 } },
+      { text: "越玩越兴奋，主动拉人去吃宵夜", scores: { "路虎": 3, "奈奈": 3, "bb鸡": 1 } },
+      { text: "留在原地陪大家，但已开始神游天外", scores: { "七喜": 2, "肥妹": 2, "米兜": 1 } }
     ]
   },
   {
     q: "休息时，桌上只剩一包喜欢的零食：",
     options: [
-      { text: "自己先拆开吃掉，主打一个先吃为敬", scores: { "米兜": 2, "偷肥": 2 } },
-      { text: "嘴上问谁要吃，其实咽着口水等人喂", scores: { "肥妹": 3, "路虎": 1 } },
-      { text: "大方拆开招呼大家一起吃，分享更香", scores: { "七喜": 1, "奈奈": 2, "离谱": 2 } }
+      { text: "自己先拆开吃掉，主打一个先吃为敬", scores: { "米兜": 3, "偷肥": 2, "小猪": 1 } },
+      { text: "嘴上问谁要吃，其实咽着口水等人喂", scores: { "肥妹": 3, "路虎": 2, "偷肥": 1 } },
+      { text: "大方拆开招呼大家一起吃，分享更香", scores: { "七喜": 3, "奈奈": 2, "bb鸡": 2 } }
     ]
   },
   {
     q: "特别活动结束准备发朋友圈了，<br>你的状态是：",
     options: [
-      { text: "潜水员本员，默默点赞自己不发", scores: { "阿东": 3, "偷肥": 2 } },
-      { text: "想发，但照片要精挑细选，文案想半天", scores: { "小猪": 2, "七喜": 1, "离谱": 3, "肥妹": 1 } },
-      { text: "懒得P图，直接发原图配表情包", scores: { "奈奈": 2, "路虎": 2, "bb鸡": 2 } }
+      { text: "潜水员本员，默默点赞自己不发", scores: { "阿东": 3, "偷肥": 2, "小猪": 1 } },
+      { text: "想发，但照片要精挑细选，文案想半天", scores: { "离谱": 3, "小猪": 2, "肥妹": 1 } },
+      { text: "懒得 P 图，直接发原图配表情包", scores: { "路虎": 3, "奈奈": 2, "bb鸡": 2, "米兜": 1 } }
     ]
   }
 ];
 
-const results = {
-  "偷肥": {
-    desc: "先找零食再慢慢观察世界",
-    traits: "低电量 · 零食脑",
-    imgs: ["images/toufei_1.jpg", "images/toufei_2.jpg", "images/toufei_3.jpg", "images/toufei_4.jpg", "images/toufei_5.jpg"],
-    scent: "兜里总藏着零食，有点像你的香气…<br><b>偷吃一口黄油曲奇</b><br><span class='scent-notes'>焦糖黄油 · 烤坚果</span>"
-  },
-  "肥妹": {
-    desc: "喜欢你会让你知道",
-    traits: "高敏型 · 直球怪",
-    imgs: ["images/feimei_1.jpg", "images/feimei_2.jpg", "images/feimei_3.jpg", "images/feimei_4.jpg", "images/feimei_5.jpg"],
-    scent: "让人想抱抱，凑近一点是…<br><b>刚洗完澡的宝宝香</b><br><span class='scent-notes'>婴儿皂香 · 奶香白麝香</span>"
-  },
-  "奈奈": {
-    desc: "看到好玩的就想冲",
-    traits: "高能量 · 莽撞派",
-    imgs: ["images/nainai_1.jpg", "images/nainai_2.jpg", "images/nainai_3.jpg", "images/nainai_4.jpg", "images/nainai_5.jpg"],
-    scent: "跑起来带风，属于你的明快香气是…<br><b>爆汁大柚子与野草</b><br><span class='scent-notes'>葡萄柚 · 绿叶 · 干净皂感</span>"
-  },
-  "七喜": {
-    desc: "稳一点也欢脱一点",
-    traits: "情绪稳 · 端水师",
-    imgs: ["images/qixi_1.jpg", "images/qixi_2.jpg", "images/qixi_3.jpg", "images/qixi_4.jpg", "images/qixi_5.jpg"],
-    scent: "让人安心，你身上淡淡的…<br><b>温吞的白桃乌龙茶</b><br><span class='scent-notes'>白桃 · 乌龙茶 · 雪松</span>"
-  },
-  "米兜": {
-    desc: "可以给建议但我自己判断",
-    traits: "反骨型 · 小犟种",
-    imgs: ["images/midou_1.jpg", "images/midou_2.jpg", "images/midou_3.jpg", "images/midou_4.jpg", "images/midou_5.jpg"],
-    scent: "拽拽的不好惹，但专属你的个性香气是…<br><b>机车夹克与黑胡椒</b><br><span class='scent-notes'>粉红胡椒 · 皮革 · 广藿香</span>"
-  },
-  "小猪": {
-    desc: "安静成熟但边界很硬",
-    traits: "高边界 · 猫系人",
-    imgs: ["images/xiaozhu_1.jpg", "images/xiaozhu_2.jpg", "images/xiaozhu_3.jpg", "images/xiaozhu_4.jpg", "images/xiaozhu_5.jpg"],
-    scent: "别靠太近哦，留有余地的香气是…<br><b>雨后高冷猫薄荷</b><br><span class='scent-notes'>青苔 · 潮湿绿意 · 白麝香</span>"
-  },
-  "路虎": {
-    desc: "会招呼人也会搞点小状况",
-    traits: "显眼包 · 整活王",
-    imgs: ["images/luhu_1.jpg", "images/luhu_2.jpg", "images/luhu_3.jpg", "images/luhu_4.jpg", "images/luhu_5.jpg"],
-    scent: "自带显眼包 BGM，像打翻了的…<br><b>微醺气泡水</b><br><span class='scent-notes'>青柠 · 朗姆酒 · 薄荷</span>"
-  },
-  "离谱": {
-    desc: "场子我组风格要有我的审美",
-    traits: "审美控 · 折腾王",
-    imgs: ["images/lipu_1.jpg", "images/lipu_2.jpg", "images/lipu_3.jpg", "images/lipu_4.jpg", "images/lipu_5.jpg"],
-    scent: "主打香臭香臭，极其挑人的…<br><b>怪味冬瓜茶</b><br><span class='scent-notes'>冬瓜茶 · 焦糖 · 奇特发酵树脂</span>"
-  },
-  "bb鸡": {
-    desc: "独立和亲人不冲突",
-    traits: "自洽型 · 抽离感",
-    imgs: ["images/bbji_1.jpg", "images/bbji_2.jpg", "images/bbji_3.jpg", "images/bbji_4.jpg", "images/bbji_5.jpg"],
-    scent: "飞过来带起的风里，有软糯又独立的…<br><b>烤火麻薯</b><br><span class='scent-notes'>糯米 · 椰奶 · 暖调檀木</span>"
-  },
-  "阿东": {
-    desc: "我自己能过也愿意跟你玩",
-    traits: "野生型 · 自由魂",
-    imgs: ["images/adong_1.jpg", "images/adong_2.jpg", "images/adong_3.jpg", "images/adong_4.jpg", "images/adong_5.jpg"],
-    scent: "偶尔靠近，风里夹杂着微苦的…<br><b>流浪雨夜与旧书页</b><br><span class='scent-notes'>雨水 · 旧纸张 · 旷野泥土</span>"
-  }
-};
-
+/* ==========================================
+   🌟 模块 3：底层运行逻辑（一般不需要动）
+   ========================================== */
 let current = 0, answers = [], scores = {};
 
 function showScreen(name) {
@@ -650,300 +284,137 @@ function showScreen(name) {
 }
 
 function startTest() {
-  current = 0;
-  answers = [];
-  scores = {};
+  current = 0; answers = []; scores = {};
   Object.keys(results).forEach(k => scores[k] = 0);
-  showScreen("quiz");
-  renderQuestion();
+  showScreen("quiz"); renderQuestion();
 }
 
 function renderQuestion() {
   const q = questions[current];
   if (!q) return;
-
-  document.getElementById("progressInner").style.width =
-    (current / questions.length * 100) + "%";
-
-  document.getElementById("progressText").textContent =
-    "第 " + (current + 1) + " / " + questions.length + " 题";
-
+  document.getElementById("progressInner").style.width = ((current + 1) / questions.length * 100) + "%";
+  document.getElementById("progressText").textContent = "第 " + (current + 1) + " / " + questions.length + " 题";
   document.getElementById("questionText").innerHTML = q.q;
-
-  document.getElementById("btnPrev").style.display =
-    current === 0 ? "none" : "inline-block";
-
-  const opts = document.getElementById("options");
-  opts.innerHTML = "";
-
+  document.getElementById("btnPrev").style.display = current === 0 ? "none" : "inline-block";
+  
+  const opts = document.getElementById("options"); opts.innerHTML = "";
   q.options.forEach((opt, idx) => {
     const btn = document.createElement("button");
     btn.className = "option";
-
-    if (answers[current] === idx) {
-      btn.classList.add("selected");
-    }
-
+    if (answers[current] === idx) btn.classList.add("selected");
     btn.textContent = opt.text;
     btn.onclick = () => chooseOption(idx);
     opts.appendChild(btn);
   });
 }
 
-function recalculateScores() {
+function chooseOption(idx) {
+  if (current >= questions.length) return;
+  answers[current] = idx;
+  
+  // 重新计算总分
   Object.keys(results).forEach(k => scores[k] = 0);
-
   for (let i = 0; i < answers.length; i++) {
     if (answers[i] !== undefined) {
       const opt = questions[i].options[answers[i]];
-
-      for (const key in opt.scores) {
-        scores[key] += opt.scores[key];
-      }
+      for (const key in opt.scores) scores[key] += opt.scores[key];
     }
   }
-}
-
-function chooseOption(idx) {
-  if (current >= questions.length) return;
-
-  answers[current] = idx;
-  recalculateScores();
+  
   current++;
-
-  if (current < questions.length) {
-    renderQuestion();
-  } else {
-    showResult();
-  }
+  if (current < questions.length) renderQuestion();
+  else showResult(); 
 }
 
 function prevQuestion() {
-  if (current > 0) {
-    current--;
-    renderQuestion();
-  }
+  if (current > 0) { current--; renderQuestion(); }
 }
 
-function pickFrom(candidates, priority) {
-  for (let i = 0; i < priority.length; i++) {
-    if (candidates.indexOf(priority[i]) !== -1) {
-      return priority[i];
-    }
-  }
-  return null;
-}
-
-function getResult(answers, scores) {
-  const chars = Object.entries(scores)
-    .filter(item => item[0] !== "阿东")
-    .map(item => ({ name: item[0], score: item[1] }));
-
+function getResult() {
+  const chars = Object.entries(scores).filter(([name]) => name !== "阿东").map(([name, score]) => ({ name, score }));
   chars.sort((a, b) => b.score - a.score);
 
   let maxScore = chars[0].score;
-  let candidates = chars
-    .filter(c => c.score === maxScore)
-    .map(c => c.name);
-
+  let candidates = chars.filter(c => c.score === maxScore).map(c => c.name);
   let picked;
 
   if (candidates.length === 1) {
     picked = candidates[0];
   } else {
-    const q6 = answers[5], q8 = answers[7];
+    // 打破平局
+    const q5 = answers[4], q6 = answers[5];
     let p = null;
-
-    if (q6 === 0 || q8 === 0) {
-      p = pickFrom(candidates, ["路虎", "奈奈", "米兜"]);
-    } else if (q6 === 1 || q8 === 2) {
-      p = pickFrom(candidates, ["小猪", "阿东", "肥妹"]);
-    }
-
-    if (!p) {
-      p = pickFrom(candidates, [
-        "离谱", "bb鸡", "七喜", "偷肥",
-        "米兜", "小猪", "路虎"
-      ]);
-    }
-
+    if (q5 === 0 || q6 === 0) p = candidates.find(c => ["路虎", "奈奈", "米兜"].includes(c));
+    else if (q5 === 1 || q6 === 2) p = candidates.find(c => ["小猪", "肥妹", "阿东"].includes(c));
+    if (!p) p = candidates.find(c => ["离谱", "bb鸡", "七喜", "偷肥", "米兜", "小猪", "路虎"].includes(c));
     picked = p || candidates[0];
   }
 
-  const isHidden = answers[11] === 0 && answers[1] === 2;
+  // 隐藏款阿东
+  const isHidden = answers[9] === 0 && answers[1] === 2;
+  if (isHidden && !["肥妹", "偷肥", "七喜"].includes(picked)) picked = "阿东";
 
-  if (isHidden && ["肥妹", "偷肥", "七喜"].indexOf(picked) === -1) {
-    picked = "阿东";
+  // 计算百分比
+  let topNames = picked === "阿东" ? ["阿东"] : [];
+  for (const c of chars) {
+    if (c.name !== picked && c.score > 0) topNames.push(c.name);
+    if (topNames.length >= (picked === "阿东" ? 3 : 2)) break;
   }
+  if (picked !== "阿东") topNames.unshift(picked);
 
-  let topNames = [];
+  let pMain = 100, pSec = 0, pTer = 0;
+  if (topNames.length === 2) { pMain = 70; pSec = 30; }
+  else if (topNames.length === 3) { pMain = 50; pSec = 30; pTer = 20; }
 
-  if (picked === "阿东") topNames.push("阿东");
-
-  for (let i = 0; i < chars.length; i++) {
-    if (chars[i].name !== picked && chars[i].score > 0) {
-      topNames.push(chars[i].name);
-      if (topNames.length >= 2) break;
-    }
-  }
-
-  if (picked !== "阿东") {
-    topNames.unshift(picked);
-  }
-
-  let pMain = 50, pSec = 0, pTer = 0;
-
-  if (topNames.length === 1) {
-    pMain = 100;
-  } else if (topNames.length === 2) {
-    pMain = 70;
-    pSec = 30;
-  } else {
-    pMain = 50;
-    pSec = 30;
-    pTer = 20;
-  }
-
-  return {
-    main: picked,
-    pMain: pMain,
-    sec: topNames[1] || null,
-    pSec: pSec,
-    ter: topNames[2] || null,
-    pTer: pTer
-  };
+  return { main: picked, pMain, sec: topNames[1], pSec, ter: topNames[2], pTer };
 }
 
 function showResult() {
-  const resData = getResult(answers, scores);
-  const data = results[resData.main] || results["偷肥"];
-
+  const res = getResult();
+  const data = results[res.main];
   showScreen("result");
 
-  document.getElementById("hiddenBadge").style.display =
-    (resData.main === "阿东") ? "inline-block" : "none";
-
-  const resultTitles = {
-    "偷肥": "原来你是偷肥...",
-    "肥妹": "嘿嘿，是肥妹哦！",
-    "奈奈": "冲呀！你是奈奈！",
-    "七喜": "你是七喜～",
-    "米兜": "米兜前来报道！",
-    "小猪": "不是吧你是小猪？！",
-    "路虎": "这把高端局是路虎！",
-    "离谱": "好吧你是真的离谱...",
-    "bb鸡": "啄就是bb鸡！",
-    "阿东": "等等...你遇见的是阿东？"
-  };
-
-  document.getElementById("resultName").textContent =
-    resultTitles[resData.main] || resData.main;
-
+  document.getElementById("resultName").textContent = res.main;
   document.getElementById("resultDesc").textContent = data.desc;
   document.getElementById("resultScent").innerHTML = data.scent;
 
-  const hybridContainer = document.getElementById("hybridContainer");
+  // 渲染香调百分比
   let hybridText = `<div class="hybrid-title">🧪 你的专属性格香调</div>`;
-
-  if (resData.pMain === 100) {
-    hybridText +=
-      `<div style="text-align:center;">极其纯粹的 <b>100% ${resData.main}</b> <span class="trait-badge">${data.traits}</span></div>`;
+  if (res.pMain === 100) {
+    hybridText += `<div style="text-align:center;">极其纯粹的 <b>100% ${res.main}</b> <span class="trait-badge">${data.traits}</span></div>`;
   } else {
-    const traitMain = results[resData.main].traits;
-
-    hybridText +=
-      `<div style="margin-bottom:6px;"><b>前调</b>：${resData.pMain}% 的 ${resData.main} <span class="trait-badge">${traitMain}</span></div>`;
-
-    if (resData.sec) {
-      const traitSec = results[resData.sec].traits;
-
-      hybridText +=
-        `<div style="margin-bottom:6px;"><b>中调</b>：${resData.pSec}% 的 ${resData.sec} <span class="trait-badge">${traitSec}</span></div>`;
-    }
-
-    if (resData.ter) {
-      const traitTer = results[resData.ter].traits;
-
-      hybridText +=
-        `<div><b>后调</b>：${resData.pTer}% 的 ${resData.ter} <span class="trait-badge">${traitTer}</span></div>`;
-    }
+    hybridText += `<div style="margin-bottom:6px;"><b>前调</b>：${res.pMain}% 的 ${res.main} <span class="trait-badge">${data.traits}</span></div>`;
+    if (res.sec) hybridText += `<div style="margin-bottom:6px;"><b>中调</b>：${res.pSec}% 的 ${res.sec} <span class="trait-badge">${results[res.sec].traits}</span></div>`;
+    if (res.ter) hybridText += `<div><b>后调</b>：${res.pTer}% 的 ${res.ter} <span class="trait-badge">${results[res.ter].traits}</span></div>`;
   }
+  document.getElementById("hybridContainer").innerHTML = hybridText;
 
-  hybridContainer.innerHTML = hybridText;
-
+  // 渲染滑动相册
   const photoContainer = document.getElementById("photoContainer");
   const dotsContainer = document.getElementById("dotsContainer");
   const swipeHint = document.getElementById("swipeHint");
-
-  photoContainer.innerHTML = "";
-  dotsContainer.innerHTML = "";
-  swipeHint.style.opacity = "1";
-  swipeHint.style.display = "block";
-
-  // 清除上一次结果留下的滚动监听
-  photoContainer.onscroll = null;
-  photoContainer.scrollLeft = 0;
+  
+  photoContainer.innerHTML = ''; dotsContainer.innerHTML = ''; swipeHint.style.opacity = "1";
 
   if (data.imgs && data.imgs.length > 0) {
+    let imgHTML = '', dotHTML = '';
     data.imgs.forEach((src, index) => {
-      const card = document.createElement("div");
-      card.className = "slide-item";
-
-      const img = document.createElement("img");
-      img.src = src;
-      img.alt = resData.main;
-      img.loading = "lazy";
-
-      img.onerror = function() {
-        card.innerHTML = `<div class="error-text">图片飞走了</div>`;
-      };
-
-      card.appendChild(img);
-      photoContainer.appendChild(card);
-
-      const dot = document.createElement("div");
-      dot.className = "dot" + (index === 0 ? " active" : "");
-      dotsContainer.appendChild(dot);
+      imgHTML += `<div class="slide-item"><img src="${src}" loading="lazy"></div>`;
+      dotHTML += `<div class="dot ${index === 0 ? 'active' : ''}"></div>`;
     });
+    photoContainer.innerHTML = imgHTML;
+    dotsContainer.innerHTML = dotHTML;
 
     if (data.imgs.length > 1) {
-      dotsContainer.style.display = "flex";
-
-      photoContainer.onscroll = () => {
-        const slides = photoContainer.querySelectorAll(".slide-item");
-        const containerRect = photoContainer.getBoundingClientRect();
-        const center = containerRect.left + containerRect.width / 2;
-
-        let activeIndex = 0;
-        let minDistance = Infinity;
-
-        slides.forEach((slide, index) => {
-          const rect = slide.getBoundingClientRect();
-          const slideCenter = rect.left + rect.width / 2;
-          const distance = Math.abs(slideCenter - center);
-
-          if (distance < minDistance) {
-            minDistance = distance;
-            activeIndex = index;
-          }
-        });
-
-        dotsContainer.querySelectorAll(".dot").forEach((dot, index) => {
-          dot.classList.toggle("active", index === activeIndex);
-        });
-
-        if (photoContainer.scrollLeft > 10) {
-          swipeHint.style.opacity = "0";
-        }
-      };
+      dotsContainer.style.display = "flex"; 
+      photoContainer.addEventListener("scroll", () => {
+        const idx = Math.round(photoContainer.scrollLeft / photoContainer.clientWidth);
+        dotsContainer.querySelectorAll(".dot").forEach((dot, i) => dot.classList.toggle("active", i === idx));
+        if (photoContainer.scrollLeft > 10) swipeHint.style.opacity = "0";
+      });
     } else {
-      dotsContainer.style.display = "none";
-      swipeHint.style.display = "none";
+      dotsContainer.style.display = "none"; swipeHint.style.display = "none";
     }
-  } else {
-    photoContainer.innerHTML =
-      '<div class="error-text">图片飞走了</div>';
-    swipeHint.style.display = "none";
   }
 }
 </script>
