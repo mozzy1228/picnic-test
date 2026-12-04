@@ -1,413 +1,414 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<meta http-equiv="Pragma" content="no-cache" />
-<meta http-equiv="Expires" content="0" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>来「设计野餐」捕获你的萌宠分身</title>
 <style>
-  :root {
-    --bg-color: #F9F6EB;
-    --text-main: #3D332B;
-    --text-sub: #8A7C71;
-    --btn-yellow: #F2B84B;
-    --sand-border: #E8D5B5;
-    --sea-blue: #7BA6C5;
-    --card-white: #FFFFFF;
-  }
+:root {
+  --bg-color: #F9F6EB;
+  --text-main: #3D332B;
+  --text-sub: #8A7C71;
+  --btn-yellow: #F2B84B;
+  --sand-border: #E8D5B5;
+  --sea-blue: #7BA6C5;
+  --card-white: #FFFFFF;
+}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-    background: var(--bg-color);
-    color: var(--text-main);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-  }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  background: var(--bg-color);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
 
-  .app {
-    width: 100%;
-    max-width: 480px;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-  }
+.app {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
 
-  .screen {
-    display: none;
-    flex-direction: column;
-    flex: 1;
-  }
+.screen {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+}
 
-  .screen.active { display: flex; }
+.screen.active { display: flex; }
 
-  /* 首页 */
-  #screen-intro {
-    background-image: url('images/cover.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    position: relative;
-    width: 100%;
-    height: 100vh;
-  }
+/* 首页 */
+#screen-intro {
+  background-image: url('images/cover.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+  width: 100%;
+  height: 100vh;
+}
 
-  .click-area {
-    position: absolute;
-    top: 55%;
-    left: 15%;
-    width: 70%;
-    height: 15%;
-    cursor: pointer;
-    border-radius: 20px;
-    transition: transform 0.2s;
-  }
+.click-area {
+  position: absolute;
+  top: 55%;
+  left: 15%;
+  width: 70%;
+  height: 15%;
+  cursor: pointer;
+  border-radius: 20px;
+  transition: transform 0.2s;
+}
 
-  .click-area:active {
-    transform: scale(0.96);
-  }
+.click-area:active { transform: scale(0.96); }
 
-  /* 答题页与结果页 */
-  #screen-quiz, #screen-result {
-    padding: 20px 16px 40px;
-  }
+/* 答题页与结果页 */
+#screen-quiz, #screen-result {
+  padding: 20px 16px 40px;
+}
 
-  /* 答题页 */
-  .quiz-header {
-    width: 100%;
-    padding-top: 10px;
-    margin-bottom: 24px;
-  }
+/* 答题页 */
+.quiz-header {
+  width: 100%;
+  padding-top: 10px;
+  margin-bottom: 24px;
+}
 
-  .progress-bar {
-    height: 6px;
-    background: var(--sand-border);
-    border-radius: 3px;
-    margin-bottom: 10px;
-    overflow: hidden;
-  }
+.progress-bar {
+  height: 6px;
+  background: var(--sand-border);
+  border-radius: 3px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
 
-  .progress-inner {
-    height: 100%;
-    width: 0;
-    background: var(--btn-yellow);
-    border-radius: 3px;
-    transition: width .3s ease;
-  }
+.progress-inner {
+  height: 100%;
+  width: 0;
+  background: var(--btn-yellow);
+  border-radius: 3px;
+  transition: width .3s ease;
+}
 
-  .progress-text {
-    font-size: 14px;
-    color: var(--text-sub);
-    text-align: right;
-    font-weight: 600;
-  }
+.progress-text {
+  font-size: 14px;
+  color: var(--text-sub);
+  text-align: right;
+  font-weight: 600;
+}
 
-  .quiz-body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-bottom: 40px;
-  }
+.quiz-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 40px;
+}
 
-  .question {
-    font-size: 19px;
-    font-weight: 800;
-    line-height: 1.5;
-    margin-bottom: 28px;
-    color: var(--text-main);
-    text-align: left;
-    padding: 0 10px;
-    letter-spacing: 0.5px;
-  }
+.question {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.5;
+  margin-bottom: 28px;
+  color: var(--text-main);
+  text-align: left;
+  padding: 0 10px;
+  letter-spacing: 0.5px;
+}
 
-  .option {
-    display: block;
-    width: 100%;
-    text-align: left;
-    background: var(--card-white);
-    border: 2px solid var(--sand-border);
-    border-radius: 16px;
-    padding: 16px 18px;
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.6;
-    color: var(--text-main);
-    margin-bottom: 14px;
-    cursor: pointer;
-    transition: all .2s;
-  }
+.option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--card-white);
+  border: 2px solid var(--sand-border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--text-main);
+  margin-bottom: 14px;
+  cursor: pointer;
+  transition: all .2s;
+}
 
-  .option:hover { border-color: var(--btn-yellow); }
-  .option:active { transform: scale(.98); }
+.option:hover { border-color: var(--btn-yellow); }
+.option:active { transform: scale(.98); }
 
-  .option.selected {
-    border-color: var(--btn-yellow);
-    background: #FFF9EE;
-    box-shadow: 0 2px 10px rgba(242,184,75,.15);
-  }
+.option.selected {
+  border-color: var(--btn-yellow);
+  background: #FFF9EE;
+  box-shadow: 0 2px 10px rgba(242,184,75,.15);
+}
 
-  .nav-prev {
-    text-align: right;
-    margin-top: 10px;
-    padding-right: 5px;
-    height: 24px;
-  }
+.nav-prev {
+  text-align: right;
+  margin-top: 10px;
+  padding-right: 5px;
+  height: 24px;
+}
 
-  .btn-prev {
-    background: none;
-    border: none;
-    color: var(--text-sub);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    display: none;
-    transition: color .2s;
-  }
+.btn-prev {
+  background: none;
+  border: none;
+  color: var(--text-sub);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: none;
+  transition: color .2s;
+}
 
-  .btn-prev:hover { color: var(--text-main); }
+.btn-prev:hover { color: var(--text-main); }
 
-  /* 结果页 */
-  #screen-result { justify-content: flex-start; }
+/* 结果页 */
+#screen-result { justify-content: flex-start; }
 
-  .result-card {
-    background: var(--card-white);
-    border-radius: 24px;
-    padding: 24px 10px 40px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(232,213,181,.3);
-    margin-top: 10px;
-  }
+.result-card {
+  background: var(--card-white);
+  border-radius: 24px;
+  padding: 24px 10px 40px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(232,213,181,.3);
+  margin-top: 10px;
+}
 
-  /* 滑动相册 */
-  .photo-wrapper {
-    position: relative;
-    width: 100%;
-    margin: 0 auto 10px;
-  }
+/* 滑动相册 */
+.photo-wrapper {
+  position: relative;
+  width: 100%;
+  margin: 0 auto 10px;
+}
 
-  .slider {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    width: 100%;
-    padding: 20px 0;
-  }
+.slider {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+  padding: 20px 0;
+}
 
-  .slider::-webkit-scrollbar { display: none; }
+.slider::-webkit-scrollbar { display: none; }
 
-  .slide-item {
-    flex: 0 0 70%;
-    margin: 0 15%;
-    aspect-ratio: 1 / 1;
-    border-radius: 16px;
-    background: var(--card-white);
-    box-shadow: 0 0 25px rgba(200, 160, 80, 0.25);
-    overflow: hidden;
-    scroll-snap-align: center;
-    position: relative;
-  }
+.slide-item {
+  flex: 0 0 70%;
+  margin: 0 15%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  background: var(--card-white);
+  box-shadow: 0 0 25px rgba(200, 160, 80, 0.25);
+  overflow: hidden;
+  scroll-snap-align: center;
+  position: relative;
+}
 
-  .slider::before, .slider::after { display: none; }
+.slider::before, .slider::after { display: none; }
 
-  .slide-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
+.slide-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
-  .error-text {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: #d9534f;
-    font-size: 13px;
-    font-weight: 700;
-    text-align: center;
-    width: 80%;
-  }
+.error-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #d9534f;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  width: 80%;
+}
 
-  .swipe-hint {
-    text-align: center;
-    font-size: 12px;
-    color: var(--text-sub);
-    margin-bottom: 15px;
-    animation: pulse 1.5s infinite;
-    transition: opacity 0.5s;
-  }
+.swipe-hint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-sub);
+  margin-bottom: 15px;
+  animation: pulse 1.5s infinite;
+  transition: opacity 0.5s;
+}
 
-  @keyframes pulse {
-    0% { opacity: 0.5; transform: translateX(0); }
-    50% { opacity: 1; transform: translateX(-5px); }
-    100% { opacity: 0.5; transform: translateX(0); }
-  }
+@keyframes pulse {
+  0% { opacity: 0.5; transform: translateX(0); }
+  50% { opacity: 1; transform: translateX(-5px); }
+  100% { opacity: 0.5; transform: translateX(0); }
+}
 
-  .dots {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    height: 8px;
-    margin-top: 5px;
-  }
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  height: 8px;
+  margin-top: 5px;
+}
 
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--sand-border);
-    transition: all 0.3s;
-  }
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sand-border);
+  transition: all 0.3s;
+}
 
-  .dot.active {
-    background: var(--btn-yellow);
-    width: 18px;
-    border-radius: 4px;
-  }
+.dot.active {
+  background: var(--btn-yellow);
+  width: 18px;
+  border-radius: 4px;
+}
 
-  .hidden-badge {
-    display: none;
-    font-size: 12px;
-    color: var(--card-white);
-    background: var(--sea-blue);
-    border-radius: 999px;
-    padding: 4px 12px;
-    margin-bottom: 16px;
-    font-weight: 600;
-    letter-spacing: 1px;
-  }
+.hidden-badge {
+  display: none;
+  font-size: 12px;
+  color: var(--card-white);
+  background: var(--sea-blue);
+  border-radius: 999px;
+  padding: 4px 12px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
 
-  .result-name {
-    font-size: 28px;
-    font-weight: 800;
-    margin-bottom: 8px;
-    color: var(--text-main);
-  }
+.result-name {
+  font-size: clamp(18px, 5.2vw, 24px);
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--text-main);
+  line-height: 1.4;
+  white-space: nowrap;
+}
 
-  .result-desc {
-    font-size: 15px;
-    color: var(--text-sub);
-    margin-bottom: 24px;
-    font-weight: 500;
-  }
+.result-desc {
+  font-size: 15px;
+  color: var(--text-sub);
+  margin-bottom: 24px;
+  font-weight: 500;
+}
 
-  .info-group {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 20px;
-  }
+.info-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
 
-  .result-scent {
-    font-size: 15px;
-    color: var(--text-main);
-    font-weight: 600;
-    background: #FFF9EE;
-    border: 1px dashed var(--btn-yellow);
-    padding: 16px 20px;
-    border-radius: 16px;
-    line-height: 1.6;
-    text-align: center;
-    width: 100%;
-    max-width: 320px;
-  }
+.result-scent {
+  font-size: 15px;
+  color: var(--text-main);
+  font-weight: 600;
+  background: #FFF9EE;
+  border: 1px dashed var(--btn-yellow);
+  padding: 16px 20px;
+  border-radius: 16px;
+  line-height: 1.6;
+  text-align: center;
+  width: 100%;
+  max-width: 320px;
+}
 
-  .scent-notes {
-    color: var(--sea-blue);
-    font-size: 13px;
-    font-weight: 600;
-    margin-top: 4px;
-    display: inline-block;
-  }
+.scent-notes {
+  color: var(--sea-blue);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 4px;
+  display: inline-block;
+}
 
-  .hybrid-info {
-    margin-top: 15px;
-    padding-top: 20px;
-    border-top: 1px dashed var(--sand-border);
-    font-size: 14px;
-    color: var(--text-main);
-    line-height: 2;
-    text-align: center;
-    padding-left: 10px;
-    padding-right: 10px;
-  }
+.hybrid-info {
+  margin-top: 15px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--sand-border);
+  font-size: 14px;
+  color: var(--text-main);
+  line-height: 2;
+  text-align: center;
+  padding-left: 10px;
+  padding-right: 10px;
+}
 
-  .hybrid-title {
-    text-align: center;
-    margin-bottom: 14px;
-    font-weight: 800;
-    font-size: 15px;
-    color: var(--text-main);
-  }
+.hybrid-title {
+  text-align: center;
+  margin-bottom: 14px;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--text-main);
+}
 
-  .trait-badge {
-    font-size: 12px;
-    color: var(--text-sub);
-    background: transparent;
-    border: 1px solid var(--sand-border);
-    padding: 1px 6px;
-    border-radius: 4px;
-    margin-left: 6px;
-    display: inline-block;
-    font-weight: 500;
-  }
+.trait-badge {
+  font-size: 12px;
+  color: var(--text-sub);
+  background: transparent;
+  border: 1px solid var(--sand-border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: 6px;
+  display: inline-block;
+  font-weight: 500;
+}
 
-  /* 香水小程序入口：独立于宠物名片，向下滑动后出现 */
-  .qr-container {
-    width: 100%;
-    max-width: 320px;
-    margin: 42px auto 10px;
-    padding: 18px 16px;
-    background: #FFF9EE;
-    border: 1px dashed var(--sand-border);
-    border-radius: 18px;
-    text-align: center;
-  }
+/* 香水小程序入口 */
+.qr-container {
+  width: 100%;
+  max-width: 320px;
+  margin: 42px auto 10px;
+  padding: 18px 16px;
+  background: #FFF9EE;
+  border: 1px dashed var(--sand-border);
+  border-radius: 18px;
+  text-align: center;
+}
 
-  .qr-text {
-    font-size: 15px;
-    line-height: 1.6;
-    font-weight: 800;
-    color: var(--text-main);
-    margin-bottom: 5px;
-  }
+.qr-text {
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 5px;
+}
 
-  .qr-img {
-    width: 112px;
-    height: 112px;
-    object-fit: contain;
-    border-radius: 8px;
-    margin: 0 auto;
-    display: block;
-  }
+.qr-img {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  border-radius: 8px;
+  margin: 0 auto;
+  display: block;
+}
 
-  .actions {
-    text-align: center;
-    margin-top: 30px;
-    margin-bottom: 20px;
-  }
+.actions {
+  text-align: center;
+  margin-top: 30px;
+  margin-bottom: 20px;
+}
 
-  .btn-restart {
-    display: inline-block;
-    background: var(--btn-yellow);
-    color: var(--text-main);
-    border: none;
-    border-radius: 999px;
-    padding: 14px 44px;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(242,184,75,.3);
-    transition: opacity .2s, transform .1s;
-  }
+.btn-restart {
+  display: inline-block;
+  background: var(--btn-yellow);
+  color: var(--text-main);
+  border: none;
+  border-radius: 999px;
+  padding: 14px 44px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(242,184,75,.3);
+  transition: opacity .2s, transform .1s;
+}
 
-  .btn-restart:active { transform: scale(.96); }
+.btn-restart:active { transform: scale(.96); }
 </style>
 </head>
 
@@ -459,7 +460,6 @@
       <div class="hybrid-info" id="hybridContainer"></div>
     </div>
 
-    <!-- 独立的香水小程序入口 -->
     <div class="qr-container">
       <p class="qr-text">扫码进入设计野餐 探索更多气味灵感</p>
       <img
@@ -736,7 +736,7 @@ function pickFrom(candidates, priority) {
 
 function getResult(answers, scores) {
   const chars = Object.entries(scores)
-    .filter(item => item.name !== "阿东")
+    .filter(item => item[0] !== "阿东")
     .map(item => ({ name: item[0], score: item[1] }));
 
   chars.sort((a, b) => b.score - a.score);
@@ -815,36 +815,30 @@ function getResult(answers, scores) {
 }
 
 function showResult() {
-  let resData = getResult(answers, scores);
+  const resData = getResult(answers, scores);
   const data = results[resData.main] || results["偷肥"];
-.result-name {
-  font-size: 24px;
-  font-weight: 800;
-  margin-bottom: 8px;
-  color: var(--text-main);
-  line-height: 1.4;
-  white-space: nowrap;
-}
+
   showScreen("result");
 
   document.getElementById("hiddenBadge").style.display =
     (resData.main === "阿东") ? "inline-block" : "none";
 
   const resultTitles = {
-  "偷肥": "原来你是偷肥...",
-  "肥妹": "嘿嘿，是肥妹哦！",
-  "奈奈": "冲呀！你是奈奈！",
-  "七喜": "你是七喜～",
-  "米兜": "米兜前来报道！",
-  "小猪": "不是吧你是小猪？！",
-  "路虎": "这把高端局是路虎！",
-  "离谱": "好吧你是真的离谱...",
-  "bb鸡": "啄就是bb鸡！",
-  "阿东": "等等...你遇见的是阿东？"
-};
+    "偷肥": "原来你是偷肥...",
+    "肥妹": "嘿嘿，是肥妹哦！",
+    "奈奈": "冲呀！你是奈奈！",
+    "七喜": "你是七喜～",
+    "米兜": "米兜前来报道！",
+    "小猪": "不是吧你是小猪？！",
+    "路虎": "这把高端局是路虎！",
+    "离谱": "好吧你是真的离谱...",
+    "bb鸡": "啄就是bb鸡！",
+    "阿东": "等等...你遇见的是阿东？"
+  };
 
-document.getElementById("resultName").textContent =
-  resultTitles[resData.main] || resData.main;
+  document.getElementById("resultName").textContent =
+    resultTitles[resData.main] || resData.main;
+
   document.getElementById("resultDesc").textContent = data.desc;
   document.getElementById("resultScent").innerHTML = data.scent;
 
@@ -881,10 +875,14 @@ document.getElementById("resultName").textContent =
   const dotsContainer = document.getElementById("dotsContainer");
   const swipeHint = document.getElementById("swipeHint");
 
-  photoContainer.innerHTML = '';
-  dotsContainer.innerHTML = '';
+  photoContainer.innerHTML = "";
+  dotsContainer.innerHTML = "";
   swipeHint.style.opacity = "1";
   swipeHint.style.display = "block";
+
+  // 清除上一次结果留下的滚动监听
+  photoContainer.onscroll = null;
+  photoContainer.scrollLeft = 0;
 
   if (data.imgs && data.imgs.length > 0) {
     data.imgs.forEach((src, index) => {
@@ -896,12 +894,9 @@ document.getElementById("resultName").textContent =
       img.alt = resData.main;
       img.loading = "lazy";
 
-      if (index === 0) {
-        img.onerror = function() {
-          card.innerHTML =
-            `<div class="error-text">图片飞走了</div>`;
-        };
-      }
+      img.onerror = function() {
+        card.innerHTML = `<div class="error-text">图片飞走了</div>`;
+      };
 
       card.appendChild(img);
       photoContainer.appendChild(card);
@@ -914,21 +909,33 @@ document.getElementById("resultName").textContent =
     if (data.imgs.length > 1) {
       dotsContainer.style.display = "flex";
 
-      photoContainer.addEventListener("scroll", () => {
-        const containerWidth = photoContainer.clientWidth;
-        const scrollLeft = photoContainer.scrollLeft;
-        const activeIndex = Math.round(scrollLeft / containerWidth);
+      photoContainer.onscroll = () => {
+        const slides = photoContainer.querySelectorAll(".slide-item");
+        const containerRect = photoContainer.getBoundingClientRect();
+        const center = containerRect.left + containerRect.width / 2;
 
-        const dots = dotsContainer.querySelectorAll(".dot");
+        let activeIndex = 0;
+        let minDistance = Infinity;
 
-        dots.forEach((dot, i) => {
-          dot.classList.toggle("active", i === activeIndex);
+        slides.forEach((slide, index) => {
+          const rect = slide.getBoundingClientRect();
+          const slideCenter = rect.left + rect.width / 2;
+          const distance = Math.abs(slideCenter - center);
+
+          if (distance < minDistance) {
+            minDistance = distance;
+            activeIndex = index;
+          }
         });
 
-        if (scrollLeft > 10) {
+        dotsContainer.querySelectorAll(".dot").forEach((dot, index) => {
+          dot.classList.toggle("active", index === activeIndex);
+        });
+
+        if (photoContainer.scrollLeft > 10) {
           swipeHint.style.opacity = "0";
         }
-      });
+      };
     } else {
       dotsContainer.style.display = "none";
       swipeHint.style.display = "none";
