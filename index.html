@@ -817,13 +817,34 @@ function getResult(answers, scores) {
 function showResult() {
   let resData = getResult(answers, scores);
   const data = results[resData.main] || results["偷肥"];
-
+.result-name {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--text-main);
+  line-height: 1.4;
+  white-space: nowrap;
+}
   showScreen("result");
 
   document.getElementById("hiddenBadge").style.display =
     (resData.main === "阿东") ? "inline-block" : "none";
 
-  document.getElementById("resultName").textContent = resData.main;
+  const resultTitles = {
+  "偷肥": "原来你是偷肥...",
+  "肥妹": "嘿嘿，是肥妹哦！",
+  "奈奈": "冲呀！你是奈奈！",
+  "七喜": "你是七喜～",
+  "米兜": "米兜前来报道！",
+  "小猪": "不是吧你是小猪？！",
+  "路虎": "这把高端局是路虎！",
+  "离谱": "好吧你是真的离谱...",
+  "bb鸡": "啄就是bb鸡！",
+  "阿东": "等等...你遇见的是阿东？"
+};
+
+document.getElementById("resultName").textContent =
+  resultTitles[resData.main] || resData.main;
   document.getElementById("resultDesc").textContent = data.desc;
   document.getElementById("resultScent").innerHTML = data.scent;
 
