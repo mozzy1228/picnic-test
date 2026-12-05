@@ -74,19 +74,19 @@
   .btn-prev { background: none; border: none; color: var(--text-sub); font-size: 14px; font-weight: 600; cursor: pointer; display: none; }
 
   /* ==========================================
-     🌟 4. 结果页样式（强迫症极度舒适版排版）
+     🌟 4. 结果页样式（终极舒适排版）
      ========================================== */
   #screen-result { justify-content: flex-start; padding: 20px 16px 40px; }
   .result-card { 
     background: var(--card-white); 
     border-radius: 24px; 
-    padding: 30px 20px 40px; 
+    padding: 30px 10px 40px; /* 左右边距改回10px，让照片更大 */
     text-align: center; 
     box-shadow: 0 10px 30px rgba(232,213,181,.3); 
     margin-top: 10px; 
   }
   
-  /* 相册区域 */
+  /* 滑动相册 */
   .photo-wrapper { position: relative; width: 100%; margin: 0 auto; }
   .slider { 
     display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; 
@@ -94,27 +94,31 @@
   }
   .slider::-webkit-scrollbar { display: none; }
   .slide-item {
-    flex: 0 0 70%; margin: 0 15%; aspect-ratio: 1 / 1; border-radius: 16px; 
+    flex: 0 0 78%; margin: 0 11%; aspect-ratio: 1 / 1; border-radius: 16px; 
     background: var(--card-white); box-shadow: 0 0 25px rgba(200, 160, 80, 0.25); 
     overflow: hidden; scroll-snap-align: center;
   }
   .slide-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
   
-  /* 提示词与小圆点 */
-  .swipe-hint { 
-    text-align: center; font-size: 12px; color: var(--text-sub); 
-    margin-top: 5px; margin-bottom: 24px; 
-    animation: pulse 1.5s infinite; transition: opacity 0.5s; 
-  }
-  @keyframes pulse { 0% { opacity: 0.5; transform: translateX(0); } 50% { opacity: 1; transform: translateX(-5px); } 100% { opacity: 0.5; transform: translateX(0); } }
-
-  .dots { display: flex; justify-content: center; gap: 6px; height: 8px; margin-top: 5px; }
+  /* 小圆点 */
+  .dots { display: flex; justify-content: center; gap: 6px; height: 8px; margin-top: 10px; margin-bottom: 12px; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sand-border); transition: all 0.3s; }
   .dot.active { background: var(--btn-yellow); width: 18px; border-radius: 4px; }
 
-  /* 🌟 核心文字区域（间距统一化） */
+  /* 左滑提示（紧凑，颜色更轻盈） */
+  .swipe-hint { 
+    text-align: center; 
+    font-size: 12px; 
+    color: #B8A274; /* 浅咖色，不抢戏 */
+    margin-bottom: 20px; 
+    animation: pulse 1.5s infinite; 
+    transition: opacity 0.5s; 
+  }
+  @keyframes pulse { 0% { opacity: 0.5; transform: translateX(0); } 50% { opacity: 1; transform: translateX(-5px); } 100% { opacity: 0.5; transform: translateX(0); } }
+
+  /* 🌟 核心文字区域 */
   .result-name { font-size: 28px; font-weight: 800; margin-bottom: 8px; color: var(--text-main); }
-  .result-desc { font-size: 15px; color: var(--text-sub); margin-bottom: 24px; font-weight: 500; }
+  .result-desc { font-size: 15px; color: var(--text-sub); margin-bottom: 28px; font-weight: 500; }
   
   /* 香气展示 */
   .info-group { display: flex; flex-direction: column; align-items: center; margin-bottom: 24px; }
@@ -175,7 +179,7 @@
         <div class="slider" id="photoContainer"></div>
         <div class="dots" id="dotsContainer"></div>
       </div>
-      <div class="swipe-hint" id="swipeHint">👈 左滑解锁萌娃照片</div>
+      <div class="swipe-hint" id="swipeHint">👈 左滑解锁更多萌娃照片</div>
       
       <!-- 文字区域 -->
       <div class="result-name" id="resultName"></div>
@@ -338,7 +342,6 @@ function chooseOption(idx) {
   if (current >= questions.length) return;
   answers[current] = idx;
   
-  // 重新计算总分
   Object.keys(results).forEach(k => scores[k] = 0);
   for (let i = 0; i < answers.length; i++) {
     if (answers[i] !== undefined) {
@@ -367,7 +370,6 @@ function getResult() {
   if (candidates.length === 1) {
     picked = candidates[0];
   } else {
-    // 打破平局
     const q5 = answers[4], q6 = answers[5];
     let p = null;
     if (q5 === 0 || q6 === 0) p = candidates.find(c => ["路虎", "奈奈", "米兜"].includes(c));
@@ -376,11 +378,9 @@ function getResult() {
     picked = p || candidates[0];
   }
 
-  // 隐藏款阿东
   const isHidden = answers[9] === 0 && answers[1] === 2;
   if (isHidden && !["肥妹", "偷肥", "七喜"].includes(picked)) picked = "阿东";
 
-  // 计算百分比
   let topNames = picked === "阿东" ? ["阿东"] : [];
   for (const c of chars) {
     if (c.name !== picked && c.score > 0) topNames.push(c.name);
@@ -404,7 +404,6 @@ function showResult() {
   document.getElementById("resultDesc").textContent = data.desc;
   document.getElementById("resultScent").innerHTML = data.scent;
 
-  // 渲染香调百分比
   let hybridText = `<div class="hybrid-title">🧪 你的专属性格香调</div>`;
   if (res.pMain === 100) {
     hybridText += `<div style="text-align:center;">极其纯粹的 <b>100% ${res.main}</b> <span class="trait-badge">${data.traits}</span></div>`;
@@ -415,7 +414,6 @@ function showResult() {
   }
   document.getElementById("hybridContainer").innerHTML = hybridText;
 
-  // 渲染滑动相册
   const photoContainer = document.getElementById("photoContainer");
   const dotsContainer = document.getElementById("dotsContainer");
   const swipeHint = document.getElementById("swipeHint");
