@@ -174,10 +174,10 @@
    🌟 模块 1：宠物人设与图片（想改文案和图片改这里）
    ========================================== */
 const results = {
-  "偷肥": { desc: "先找零食再观察世界", traits: "低电量 · 暖呼呼", imgs: ["images/toufei_1.jpg", "images/toufei_2.jpg", "images/toufei_3.jpg", "images/toufei_4.jpg", "images/toufei_5.jpg"], scent: "不由自主想敲敲门的…<br><b>烤着篝火的温暖小屋</b><br><span class='scent-notes'>檀木 · 纸莎草 · 烤坚果 · 琥珀</span>" },
-  "肥妹": { desc: "喜欢你就会让你知道", traits: "高敏型 · 直球怪", imgs: ["images/feimei_1.jpg", "images/feimei_2.jpg", "images/feimei_3.jpg", "images/feimei_4.jpg", "images/feimei_5.jpg"], scent: "让人好奇，想了解更多…<br><b>羞涩粘人的浪漫少女</b><br><span class='scent-notes'>覆盆子 · 玫瑰 · 忍冬 · 劳丹脂</span>" },
+  "偷肥": { desc: "先填饱肚子再观察世界", traits: "低电量 · 暖呼呼", imgs: ["images/toufei_1.jpg", "images/toufei_2.jpg", "images/toufei_3.jpg", "images/toufei_4.jpg", "images/toufei_5.jpg"], scent: "不由自主想敲敲门的…<br><b>烤着篝火的温暖小屋</b><br><span class='scent-notes'>檀木 · 纸莎草 · 烤坚果 · 琥珀</span>" },
+  "肥妹": { desc: "喜欢你要让你知道", traits: "高敏型 · 直球怪", imgs: ["images/feimei_1.jpg", "images/feimei_2.jpg", "images/feimei_3.jpg", "images/feimei_4.jpg", "images/feimei_5.jpg"], scent: "让人好奇，想了解更多…<br><b>羞涩粘人的浪漫少女</b><br><span class='scent-notes'>覆盆子 · 玫瑰 · 忍冬 · 劳丹脂</span>" },
   "奈奈": { desc: "看到好玩的就向前冲", traits: "高能量 · 莽撞派", imgs: ["images/nainai_1.jpg", "images/nainai_2.jpg", "images/nainai_3.jpg", "images/nainai_4.jpg", "images/nainai_5.jpg"], scent: "跑起来带风，像是…<br><b>海边奔跑的元气大橘子</b><br><span class='scent-notes'>柠檬 · 血橙 · 柚子 · 海盐 · 雪松 </span>" },
-  "七喜": { desc: "稳健却又欢脱反差感", traits: "情绪稳 · 端水师", imgs: ["images/qixi_1.jpg", "images/qixi_2.jpg", "images/qixi_3.jpg", "images/qixi_4.jpg", "images/qixi_5.jpg"], scent: "让人安心身上淡淡的…<br><b>温柔暖心的放松午后</b><br><span class='scent-notes'>白桃 · 梨 · 鸢尾花 · 雪松 · 麝香</span>" },
+  "七喜": { desc: "稳健却又欢脱反差", traits: "情绪稳 · 端水师", imgs: ["images/qixi_1.jpg", "images/qixi_2.jpg", "images/qixi_3.jpg", "images/qixi_4.jpg", "images/qixi_5.jpg"], scent: "让人安心身上淡淡的…<br><b>温柔暖心的放松午后</b><br><span class='scent-notes'>白桃 · 梨 · 鸢尾花 · 雪松 · 麝香</span>" },
   "米兜": { desc: "欢迎建议但自己决定", traits: "反骨型 · 小犟种", imgs: ["images/midou_1.jpg", "images/midou_2.jpg", "images/midou_3.jpg", "images/midou_4.jpg", "images/midou_5.jpg"], scent: "拽拽的不好惹，完全是…<br><b>反差感拉满的酷酷少年/b><br><span class='scent-notes'>粉红胡椒 · 香柠檬 · 皮革 · 焚香 · 广藿香</span>" },
   "小猪": { desc: "可爱安静但边界很硬", traits: "高边界 · 猫系人", imgs: ["images/xiaozhu_1.jpg", "images/xiaozhu_2.jpg", "images/xiaozhu_3.jpg", "images/xiaozhu_4.jpg", "images/xiaozhu_5.jpg"], scent: "可以漫步呼吸感受的…<br><b>清晨安静的花园小径</b><br><span class='scent-notes'>苦橙叶 · 睡莲 · 茉莉 · 香根草 · 白麝香</span>" },
   "路虎": { desc: "会招呼人也搞点抽象", traits: "显眼包 · 整活王", imgs: ["images/luhu_1.jpg", "images/luhu_2.jpg", "images/luhu_3.jpg", "images/luhu_4.jpg", "images/luhu_5.jpg"], scent: "乍见显眼包，翻开发现是本…<br><b>慵懒松弛的飞行日记</b><br><span class='scent-notes'>青柠 · 朗姆酒 · 无花果叶 · 芒果 · 乳香/span>" },
@@ -191,7 +191,7 @@ const results = {
    ========================================== */
 const questions = [
   {
-    q: "周末突然空出半天，<br>你的第一反应是：",
+    q: "周末突然空出半天，你的第一反应是：",
     options: [
       { text: "宅家充电，窝在沙发刷剧吃零食", scores: { "偷肥": 3, "小猪": 1, "阿东": 2 } },
       { text: "一秒出门！去哪都行，不在家就开心", scores: { "奈奈": 3, "路虎": 2, "阿东": 2, "米兜": 1 } },
@@ -207,7 +207,7 @@ const questions = [
     ]
   },
   {
-    q: "养了宠物的你，<br>(如果没有养，也可以想象一下~)<br>出门前是什么状态？",
+    q: "养了宠物的你，<br>出门前是什么状态？<br>(如果没有养 也可以想象一下哦)",
     options: [
       { text: "依依不舍，还要再亲亲宝宝呢", scores: { "肥妹": 3, "七喜": 2, "偷肥": 2 } },
       { text: "带上毛孩子，一起出门玩", scores: { "奈奈": 3, "路虎": 2, "阿东": 2 } },
@@ -231,7 +231,7 @@ const questions = [
     ]
   },
   {
-    q: "有人一直拿你开玩笑，<br>你有点不舒服：",
+    q: "有人一直拿你开玩笑，你有点不舒服：",
     options: [
       { text: "当场直接怼回去，一点面子都不留", scores: { "米兜": 3, "肥妹": 2, "路虎": 2 } },
       { text: "不搭腔，看着他让他知难而退", scores: { "小猪": 3, "阿东": 2, "bb鸡": 1 } },
